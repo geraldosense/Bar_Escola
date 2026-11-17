@@ -98,19 +98,8 @@ a { color: var(--marinho-2); }
   padding-left: .75rem; border-left: 1px solid rgba(255, 255, 255, .25);
   color: #c9d1e0; font-size: var(--t-sm); font-weight: 600;
 }
-.topo nav { display: flex; align-self: stretch; gap: .25rem; }
-.topo nav a {
-  position: relative;
-  display: flex; align-items: center;
-  padding: 0 .85rem;
-  color: #c9d1e0; text-decoration: none; font-weight: 500;
-}
-.topo nav a:hover { color: var(--branco); }
-.topo nav a[aria-current="page"] { color: var(--branco); font-weight: 600; }
-.topo nav a[aria-current="page"]::after {
-  content: ""; position: absolute; left: .85rem; right: .85rem; bottom: 0;
-  height: 3px; border-radius: 3px 3px 0 0; background: var(--senha);
-}
+/* navegação antiga do cabeçalho (só usada no protótipo da etapa 2) */
+.topo-interior > nav a { color: #c9d1e0; text-decoration: none; padding: .4rem .7rem; }
 
 .topo .utilizador {
   margin-left: auto;
@@ -141,10 +130,8 @@ a { color: var(--marinho-2); }
 .topo .btn-sair:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .5); }
 
 @media (max-width: 760px) {
-  .topo-interior { flex-wrap: wrap; gap: 0 1rem; padding-top: .5rem; min-height: 0; }
+  .topo-interior { gap: .5rem; min-height: 56px; }
   .topo .marca img { height: 26px; }
-  .topo nav { order: 3; width: calc(100% + 2rem); margin: .4rem -1rem 0; padding: 0 .25rem; border-top: 1px solid rgba(255, 255, 255, .08); }
-  .topo nav a { padding: .7rem .85rem; }
   .topo .nome, .marca-area, .btn-sair span, .topo .avatar { display: none; }
   .topo .utilizador { gap: .6rem; }
 }
@@ -598,3 +585,61 @@ ul.mensagens li.erro { background: var(--vermelho-claro); border-color: var(--ve
 .regras-senha li.cumprida { color: var(--verde); }
 .regras-senha li.cumprida::before { content: "●"; }
 .alerta ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+
+/* ------------------------------------------------- Subcabeçalho de navegação */
+.abrir-navegacao {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .4rem .7rem; border-radius: var(--r-controlo);
+  border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06);
+  color: var(--branco); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer;
+}
+.abrir-navegacao:hover { background: rgba(255, 255, 255, .12); }
+.abrir-navegacao .seta { transition: transform .2s ease; }
+
+.subtopo {
+  position: absolute; left: 0; right: 0; top: 100%;
+  background: var(--branco);
+  border-bottom: 1px solid var(--linha);
+  box-shadow: 0 10px 24px rgba(27, 42, 74, .12);
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+}
+/* zona invisível que "liga" o cabeçalho ao subcabeçalho, para o rato não o perder */
+.subtopo::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.subtopo-interior {
+  max-width: 1160px; margin: 0 auto; padding: .5rem 1rem;
+  display: flex; gap: .25rem; flex-wrap: wrap;
+}
+.subtopo a {
+  position: relative;
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .6rem .9rem; border-radius: var(--r-controlo);
+  color: var(--tinta); text-decoration: none; font-weight: 500;
+}
+.subtopo a svg { color: var(--tinta-2); }
+.subtopo a:hover { background: var(--papel); }
+.subtopo a:hover svg { color: var(--marinho); }
+.subtopo a[aria-current="page"] { color: var(--marinho); font-weight: 700; background: var(--senha-claro); }
+.subtopo a[aria-current="page"] svg { color: var(--marinho); }
+
+/* aparece ao passar o rato no cabeçalho, com o teclado ou com o botão */
+@media (hover: hover) {
+  .topo:hover .subtopo { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .topo:hover .abrir-navegacao .seta { transform: rotate(180deg); }
+}
+.topo:focus-within .subtopo,
+.topo.navegacao-aberta .subtopo { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.topo.navegacao-aberta .abrir-navegacao .seta { transform: rotate(180deg); }
+
+@media (max-width: 760px) {
+  .abrir-navegacao { order: 2; margin-left: auto; padding: .5rem .6rem; }
+  .abrir-navegacao span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .abrir-navegacao .seta { display: none; }
+  .abrir-navegacao::before {
+    content: ""; width: 18px; height: 2px; margin: 6px 0; border-radius: 2px;
+    background: currentColor; box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+  }
+  .topo .utilizador { order: 3; margin-left: .5rem; }
+  .subtopo-interior { flex-direction: column; padding: .5rem; }
+  .subtopo a { padding: .8rem .9rem; }
+}
