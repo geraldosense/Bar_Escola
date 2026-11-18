@@ -81,6 +81,17 @@
     </auth-constraint>
   </security-constraint>
 
+  <!-- Aprovação de contas: só a direção (conta admin) -->
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Direcao</web-resource-name>
+      <url-pattern>/backoffice/contas.xhtml</url-pattern>
+    </web-resource-collection>
+    <auth-constraint>
+      <role-name>DIRECAO</role-name>
+    </auth-constraint>
+  </security-constraint>
+
   <!-- Backoffice -->
   <security-constraint>
     <web-resource-collection>
@@ -119,6 +130,7 @@
   <security-role><role-name>ALUNO</role-name></security-role>
   <security-role><role-name>FUNCIONARIO</role-name></security-role>
   <security-role><role-name>GESTOR</role-name></security-role>
+  <security-role><role-name>DIRECAO</role-name></security-role>
 
   <error-page>
     <error-code>403</error-code>

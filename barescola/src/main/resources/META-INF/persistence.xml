@@ -15,6 +15,7 @@
     <class>pt.escola.barescola.model.Intervalo</class>
     <class>pt.escola.barescola.model.Encomenda</class>
     <class>pt.escola.barescola.model.LinhaEncomenda</class>
+    <class>pt.escola.barescola.model.PedidoConta</class>
     <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
     <validation-mode>CALLBACK</validation-mode>

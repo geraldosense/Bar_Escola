@@ -1,0 +1,105 @@
+<ui:composition template="/WEB-INF/templates/backoffice.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough">
+
+  <ui:define name="titulo">Contas</ui:define>
+
+  <ui:define name="conteudo">
+    <div class="cabecalho-pagina">
+      <div>
+        <h1>Pedidos de conta</h1>
+        <p>Contas criadas pelos alunos na página "Criar conta". Só ficam ativas depois de aprovadas.</p>
+      </div>
+    </div>
+
+    <section class="cartao">
+      <h2>À espera de aprovação
+        <h:outputText value=" (#{contasBean.numeroPendentes})" rendered="#{contasBean.numeroPendentes gt 0}"/></h2>
+
+      <h:panelGroup rendered="#{empty contasBean.pendentes}">
+        <p class="vazio-grande">Não há pedidos pendentes.</p>
+      </h:panelGroup>
+
+      <h:form id="pendentes" rendered="#{not empty contasBean.pendentes}">
+        <div class="tabela-wrapper">
+          <h:dataTable value="#{contasBean.pendentes}" var="p">
+            <h:column>
+              <f:facet name="header">Aluno</f:facet>
+              <strong>#{p.nome()}</strong><br/>
+              <span class="ajuda">#{p.email()}</span>
+            </h:column>
+            <h:column>
+              <f:facet name="header">Nº</f:facet>
+              #{p.numero()}
+            </h:column>
+            <h:column>
+              <f:facet name="header">Turma</f:facet>
+              #{p.turma()}
+            </h:column>
+            <h:column>
+              <f:facet name="header">Pedido em</f:facet>
+              <h:outputText value="#{p.dataPedido()}">
+                <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+              </h:outputText>
+            </h:column>
+            <h:column>
+              <f:facet name="header">Decisão</f:facet>
+              <h:panelGroup rendered="#{not contasBean.aRejeitar(p)}" styleClass="acoes-tabela">
+                <h:commandButton value="Aprovar" action="#{contasBean.aprovar(p)}" styleClass="btn btn-pequeno"/>
+                <h:commandButton value="Rejeitar" action="#{contasBean.prepararRejeicao(p)}"
+                                 styleClass="btn btn-perigo btn-pequeno">
+                  <f:ajax render="@form"/>
+                </h:commandButton>
+              </h:panelGroup>
+              <h:panelGroup rendered="#{contasBean.aRejeitar(p)}" styleClass="rejeicao">
+                <h:outputLabel for="motivo" value="Motivo (opcional)"/>
+                <h:inputText id="motivo" value="#{contasBean.motivo}" pt:maxlength="200"
+                             pt:placeholder="ex.: número de aluno não corresponde"/>
+                <div class="acoes-tabela">
+                  <h:commandButton value="Confirmar rejeição" action="#{contasBean.confirmarRejeicao}"
+                                   styleClass="btn btn-perigo btn-pequeno"/>
+                  <h:commandButton value="Cancelar" action="#{contasBean.cancelarRejeicao}" immediate="true"
+                                   styleClass="btn btn-secundario btn-pequeno">
+                    <f:ajax render="@form"/>
+                  </h:commandButton>
+                </div>
+              </h:panelGroup>
+            </h:column>
+          </h:dataTable>
+        </div>
+      </h:form>
+    </section>
+
+    <section class="cartao" style="margin-top:1.5rem">
+      <h2>Decisões recentes</h2>
+      <h:panelGroup rendered="#{empty contasBean.historico}">
+        <p class="ajuda">Ainda não foram tomadas decisões.</p>
+      </h:panelGroup>
+      <div class="tabela-wrapper">
+        <h:dataTable value="#{contasBean.historico}" var="d" rendered="#{not empty contasBean.historico}">
+          <h:column>
+            <f:facet name="header">Aluno</f:facet>
+            #{d.nome()} <span class="ajuda">(#{d.email()})</span>
+          </h:column>
+          <h:column>
+            <f:facet name="header">Decisão</f:facet>
+            <span class="decisao decisao-#{d.estado()}">#{d.estado() eq 'APROVADO' ? 'Aprovada' : 'Rejeitada'}</span>
+            <h:panelGroup rendered="#{not empty d.motivo()}"><br/><span class="ajuda">#{d.motivo()}</span></h:panelGroup>
+          </h:column>
+          <h:column>
+            <f:facet name="header">Por</f:facet>
+            #{d.decididoPor()}
+          </h:column>
+          <h:column>
+            <f:facet name="header">Quando</f:facet>
+            <h:outputText value="#{d.dataDecisao()}">
+              <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+            </h:outputText>
+          </h:column>
+        </h:dataTable>
+      </div>
+    </section>
+  </ui:define>
+</ui:composition>

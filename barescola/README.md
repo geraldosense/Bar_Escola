@@ -60,6 +60,7 @@ Construir uma aplicação web onde:
 | **ALUNO** | Consulta o menu, encomenda, paga e acompanha o pedido |
 | **FUNCIONARIO** | Vê a fila de encomendas e marca-as como prontas/entregues |
 | **GESTOR** | Gere produtos, preços, stock e carregamentos de saldo; consulta as vendas |
+| **DIRECAO** (conta admin) | Aprova ou rejeita as contas pedidas pelos alunos (a conta admin tem também o papel GESTOR) |
 
 ## 4. Funcionalidades (user stories)
 
@@ -222,7 +223,8 @@ Diagrama de camadas detalhado: [docs/diagramas/arquitetura.md](docs/diagramas/ar
 | Página | Endereço | Papel |
 |---|---|---|
 | Login | `/login.html` | todos |
-| Criar conta de aluno | `/registo.html` | público |
+| Criar conta de aluno (pedido) | `/registo.html` | público |
+| Backoffice: aprovação de contas | `/backoffice/contas.xhtml` | DIRECAO |
 | Menu do dia, carrinho e pagamento | `/aluno/menu.html` | ALUNO |
 | Os meus pedidos (com estado) | `/aluno/pedidos.html` | ALUNO |
 | Ecrã do balcão (fila de encomendas) | `/balcao/fila.html` | FUNCIONARIO, GESTOR |
@@ -239,7 +241,9 @@ Diagrama de camadas detalhado: [docs/diagramas/arquitetura.md](docs/diagramas/ar
 | Método | Endpoint | Papel | Respostas |
 |---|---|---|---|
 | GET | `/api/estado` | público | 200 |
-| POST | `/api/registo` | público (cria conta de aluno) | 201, 400, 409 |
+| POST | `/api/registo` | público (pedido de conta de aluno) | 202, 400, 409 |
+| GET | `/api/contas/pendentes` · `/api/contas/historico` | DIRECAO | 200, 403 |
+| POST | `/api/contas/{id}/aprovar` · `/api/contas/{id}/rejeitar` | DIRECAO | 200, 404, 409 |
 | GET | `/api/me` | todos | 200 |
 | GET | `/api/produtos?ativos=true` | todos | 200 |
 | GET | `/api/produtos/{id}` · `/api/produtos/categorias` | todos | 200, 404 |
@@ -337,6 +341,7 @@ As tabelas e os dados de exemplo (produtos, alunos e intervalos) são criados au
 | ALUNO | `aluno3@barescola.pt` | `Aluno#2026` | 8,50 € |
 | FUNCIONARIO | `balcao@barescola.pt` | `Balcao#2026` | — |
 | GESTOR | `gestor@barescola.pt` | `Gestor#2026` | — |
+| GESTOR + DIRECAO (admin) | `admin@barescola.pt` | `Admin#2026` | — |
 
 ### No Visual Studio Code
 

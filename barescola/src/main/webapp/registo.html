@@ -12,7 +12,7 @@
   <main class="cartao cartao-registo">
     <div class="marca">
       <img src="/barescola/img/logo/logo.svg" alt="BarEscola" width="190" height="38">
-      <p class="ajuda">Cria a tua conta de aluno para encomendares no bar.</p>
+      <p class="ajuda">Pede a tua conta de aluno. Fica ativa depois de aprovada pela direção.</p>
     </div>
 
     <section id="passo-formulario">
@@ -59,18 +59,24 @@
           <label for="senha2">Repetir palavra-passe</label>
           <input id="senha2" name="senha2" type="password" autocomplete="new-password" required>
         </div>
-        <button class="btn btn-bloco" type="submit" id="btn-criar">Criar conta</button>
+        <button class="btn btn-bloco" type="submit" id="btn-criar">Enviar pedido de conta</button>
       </form>
 
       <p class="troca-conta">Já tens conta? <a href="/barescola/login.html">Entrar</a></p>
     </section>
 
     <section id="passo-sucesso" hidden>
-      <div class="alerta alerta-sucesso" role="status">
-        <strong>Conta criada.</strong> <span id="msg-sucesso"></span>
+      <div class="pedido-enviado">
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff4cc"/><circle cx="24" cy="24" r="13" fill="none" stroke="#1b2a4a" stroke-width="3"/><path d="M24 17v7l5 3" fill="none" stroke="#1b2a4a" stroke-width="3" stroke-linecap="round"/></svg>
+        <h1 class="titulo-registo">Pedido enviado</h1>
+        <p id="msg-sucesso"></p>
       </div>
-      <p class="ajuda">O teu saldo começa a 0,00 €. Para o carregar, fala com o bar da escola.</p>
-      <a class="btn btn-bloco" id="link-entrar" href="/barescola/login.html">Entrar na aplicação</a>
+      <ol class="proximos-passos">
+        <li>A direção da escola confirma os teus dados.</li>
+        <li>Quando o pedido for aprovado, já podes entrar com o teu email e palavra-passe.</li>
+        <li>O saldo começa a 0,00 €: carrega-o no bar da escola.</li>
+      </ol>
+      <a class="btn btn-secundario btn-bloco" id="link-entrar" href="/barescola/login.html">Voltar ao início</a>
     </section>
   </main>
 </body>

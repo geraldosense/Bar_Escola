@@ -20,7 +20,8 @@ $users = @(
     @("aluno2@barescola.pt", "Aluno#2026",  "ALUNO"),
     @("aluno3@barescola.pt", "Aluno#2026",  "ALUNO"),
     @("balcao@barescola.pt", "Balcao#2026", "FUNCIONARIO"),
-    @("gestor@barescola.pt", "Gestor#2026", "GESTOR")
+    @("gestor@barescola.pt", "Gestor#2026", "GESTOR"),
+    @("admin@barescola.pt",  "Admin#2026",  "GESTOR,DIRECAO")
 )
 foreach ($u in $users) {
     & (Join-Path $bin "add-user.bat") -a -s -u $u[0] -p $u[1] -g $u[2]

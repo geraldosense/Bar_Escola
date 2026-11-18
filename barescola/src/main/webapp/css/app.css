@@ -664,3 +664,19 @@ ul.mensagens li.erro { background: var(--vermelho-claro); border-color: var(--ve
 .pontos i:nth-child(3) { animation-delay: .3s; }
 @keyframes pensar { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
 
+
+/* Aprovação de contas */
+.contador-pendentes {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: var(--vermelho); color: var(--branco);
+  font-size: var(--t-xs); font-weight: 700;
+}
+.rejeicao { display: grid; gap: .4rem; min-width: 240px; }
+.rejeicao label { margin: 0; }
+.decisao { font-weight: 700; font-size: var(--t-sm); }
+.decisao-APROVADO { color: var(--verde); }
+.decisao-REJEITADO { color: var(--vermelho); }
+
+.pedido-enviado { text-align: center; }
+.pedido-enviado svg { margin-bottom: .5rem; }
+.proximos-passos { margin: 1rem 0 1.25rem; padding-left: 1.2rem; display: grid; gap: .4rem; color: var(--tinta-2); font-size: var(--t-sm); }

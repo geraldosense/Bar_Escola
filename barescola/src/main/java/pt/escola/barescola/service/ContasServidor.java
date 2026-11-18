@@ -52,8 +52,19 @@ public class ContasServidor {
     }
 
     public void criar(String utilizador, String palavraPasse, String papel) {
+        criarComHash(utilizador, hash(utilizador, palavraPasse), papel);
+    }
+
+    /** Cria a conta a partir de um hash já calculado (usado ao aprovar um pedido de conta). */
+    public void criarComHash(String utilizador, String hashSenha, String papel) {
+        if (!hashSenha.matches("[0-9a-f]{32}")) {
+            throw new IllegalArgumentException("Hash de palavra-passe inválido");
+        }
         synchronized (TRINCO) {
-            acrescentar("application-users.properties", utilizador + "=" + hash(utilizador, palavraPasse));
+            if (existe(utilizador)) {
+                throw new IllegalStateException("Já existe login para " + utilizador);
+            }
+            acrescentar("application-users.properties", utilizador + "=" + hashSenha);
             acrescentar("application-roles.properties", utilizador + "=" + papel);
             LOG.info(() -> "Conta criada no " + REALM + ": " + utilizador + " (" + papel + ")");
         }
@@ -70,7 +81,7 @@ public class ContasServidor {
         }
     }
 
-    static String hash(String utilizador, String palavraPasse) {
+    public static String hash(String utilizador, String palavraPasse) {
         try {
             byte[] d = MessageDigest.getInstance("MD5")
                     .digest((utilizador + ":" + REALM + ":" + palavraPasse).getBytes(StandardCharsets.UTF_8));

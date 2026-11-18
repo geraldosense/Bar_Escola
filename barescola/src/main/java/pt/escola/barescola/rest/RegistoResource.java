@@ -1,5 +1,7 @@
 package pt.escola.barescola.rest;
 
+import java.util.Map;
+
 import jakarta.annotation.security.PermitAll;
 import jakarta.ejb.EJB;
 import jakarta.validation.Valid;
@@ -10,11 +12,14 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import pt.escola.barescola.dto.AlunoDTO;
+import pt.escola.barescola.dto.PedidoContaDTO;
 import pt.escola.barescola.dto.RegistoDTO;
 import pt.escola.barescola.service.RegistoService;
 
-/** POST /api/registo – criar conta de aluno (público). Responde 201, 400 ou 409. */
+/**
+ * POST /api/registo – pedido de conta de aluno (público).
+ * Responde 202 Accepted: o pedido fica à espera de aprovação da direção.
+ */
 @Path("registo")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -25,8 +30,13 @@ public class RegistoResource {
 
     @POST
     @PermitAll
-    public Response registar(@Valid @NotNull RegistoDTO dados) {
-        AlunoDTO aluno = registo.registar(dados);
-        return Response.status(Response.Status.CREATED).entity(aluno).build();
+    public Response pedir(@Valid @NotNull RegistoDTO dados) {
+        PedidoContaDTO pedido = registo.pedirConta(dados);
+        return Response.status(Response.Status.ACCEPTED)
+                .entity(Map.of(
+                        "email", pedido.email(),
+                        "estado", pedido.estado().name(),
+                        "mensagem", "Pedido enviado. A tua conta fica ativa quando a direção a aprovar."))
+                .build();
     }
 }

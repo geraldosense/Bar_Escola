@@ -27,6 +27,11 @@ Se aparecer uma mensagem vermelha:
 2. Quando o bar marcar o pedido como pronto, aparece um aviso 🔔 (e o telemóvel vibra) – não é preciso recarregar a página.
 3. Enquanto o estado for **Paga** pode tocar em **Cancelar**: o dinheiro volta para o cartão.
 
+### Criar conta
+1. No ecrã de entrada toque em **Criar conta de aluno**.
+2. Preencha nome, número de aluno, turma, email e palavra-passe e toque em **Enviar pedido de conta**.
+3. A conta fica **à espera de aprovação da direção**. Depois de aprovada, entre com o email e a palavra-passe que escolheu.
+
 ## 2. Funcionário do balcão
 
 1. Entre com a conta do balcão – abre o **Ecrã do balcão**.
@@ -43,6 +48,13 @@ Menu **Gestão** (backoffice):
 - **Saldos** – carregar o cartão de um aluno (0,50 € a 100 €).
 - **Balcão** – o gestor também pode usar o ecrã do balcão.
 
+## 4. Direção (conta admin)
+
+A conta admin tem tudo o que o gestor tem e ainda a opção **Contas** no subcabeçalho (com um contador vermelho quando há pedidos novos):
+
+- **À espera de aprovação** – para cada pedido, **Aprovar** (cria o aluno com saldo 0 € e ativa o login) ou **Rejeitar** (com motivo opcional).
+- **Decisões recentes** – quem decidiu, quando e o motivo das rejeições.
+
 ## Utilizadores de demonstração
 
 | Papel | Email | Palavra-passe |
@@ -52,3 +64,4 @@ Menu **Gestão** (backoffice):
 | Aluno (8,50 €) | aluno3@barescola.pt | Aluno#2026 |
 | Funcionário | balcao@barescola.pt | Balcao#2026 |
 | Gestor | gestor@barescola.pt | Gestor#2026 |
+| Direção (admin) | admin@barescola.pt | Admin#2026 |

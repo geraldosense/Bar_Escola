@@ -21,5 +21,7 @@ add "aluno2@barescola.pt" "Aluno#2026"  "ALUNO"
 add "aluno3@barescola.pt" "Aluno#2026"  "ALUNO"
 add "balcao@barescola.pt" "Balcao#2026" "FUNCIONARIO"
 add "gestor@barescola.pt" "Gestor#2026" "GESTOR"
+# Conta admin (direção): gestão + aprovação das contas pedidas pelos alunos
+add "admin@barescola.pt"  "Admin#2026"  "GESTOR,DIRECAO"
 
 echo ">> Concluído. Inicie com: \$WILDFLY_HOME/bin/standalone.sh -c standalone-full.xml"

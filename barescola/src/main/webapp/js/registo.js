@@ -69,7 +69,7 @@ $('form-registo').addEventListener('submit', async (ev) => {
 
   const botao = $('btn-criar');
   botao.disabled = true;
-  botao.textContent = 'A criar conta...';
+  botao.textContent = 'A enviar pedido...';
   try {
     const resposta = await fetch('/barescola/api/registo', {
       method: 'POST',
@@ -84,10 +84,10 @@ $('form-registo').addEventListener('submit', async (ev) => {
     });
     const corpo = await resposta.json().catch(() => null);
     if (!resposta.ok) {
-      mostrarErro(corpo?.mensagem ?? `Não foi possível criar a conta (erro ${resposta.status}).`, corpo?.detalhes ?? []);
+      mostrarErro(corpo?.mensagem ?? `Não foi possível enviar o pedido (erro ${resposta.status}).`, corpo?.detalhes ?? []);
       return;
     }
-    $('msg-sucesso').textContent = `Já podes entrar com ${corpo.email}.`;
+    $('msg-sucesso').textContent = `O pedido de conta para ${corpo.email} está à espera de aprovação da direção.`;
     $('link-entrar').href = `/barescola/login.html?email=${encodeURIComponent(corpo.email)}`;
     $('passo-formulario').hidden = true;
     $('passo-sucesso').hidden = false;
@@ -96,6 +96,6 @@ $('form-registo').addEventListener('submit', async (ev) => {
     mostrarErro('Sem ligação ao servidor. Tenta outra vez.');
   } finally {
     botao.disabled = false;
-    botao.textContent = 'Criar conta';
+    botao.textContent = 'Enviar pedido de conta';
   }
 });
