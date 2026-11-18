@@ -4,61 +4,68 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Menu do dia | BarEscola</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="../css/app.css?v=5">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <script type="module" src="../js/menu.js"></script>
+  <script type="module" src="../js/menu.js?v=3"></script>
 </head>
-<body class="tem-barra">
-  <header class="topo">
-    <div class="topo-interior">
-    <a class="marca" href="menu.html"><img src="../img/logo/logo-branco.svg" alt="BarEscola" width="148" height="30"></a>
-    <div class="utilizador">
-      <span class="avatar" data-avatar aria-hidden="true"></span>
-      <span class="nome" data-utilizador-nome></span>
-      <button type="button" class="saldo-cartao" data-saldo-botao aria-pressed="false" aria-label="Mostrar saldo do cartão" title="Mostrar saldo" hidden><svg class="icone-cartao" viewBox="0 0 32 22" width="30" height="21" aria-hidden="true"><rect x="1" y="1" width="30" height="20" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="5.5" width="30" height="3.5" fill="currentColor"/><rect x="5" y="12.5" width="6.5" height="5" rx="1.2" fill="#ffc629"/><path d="M15 15h8M15 17.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="saldo-valor" data-saldo aria-live="polite"></span></button>
-      <form method="post" action="../logout"><button class="btn-sair" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sair</span></button></form>
-    </div>
-    </div>
-    <nav class="subtopo" id="subtopo" aria-label="Navegação principal">
-      <div class="subtopo-interior">
-        <a href="menu.html" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v8a3 3 0 0 0 3 3v7"/><path d="M10 3v8"/><path d="M7 3v4"/><path d="M18 21V3c-2.5 1-4 3.5-4 7v4h4"/></svg><span>Menu do dia</span></a>
-        <a href="pedidos.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Os meus pedidos</span></a>
-      </div>
+<body class="app tem-barra">
+  <aside class="lateral">
+    <a class="lateral-marca" href="menu.html"><img src="../img/logo/logo-branco.svg" alt="BarEscola" width="188" height="35"></a>
+    <nav class="lateral-nav" aria-label="Navegação principal">
+      <a href="menu.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v8a3 3 0 0 0 3 3v7"/><path d="M10 3v8"/><path d="M7 3v4"/><path d="M18 21V3c-2.5 1-4 3.5-4 7v4h4"/></svg><span>Menu do dia</span></a>
+      <a href="pedidos.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Os meus pedidos</span></a>
     </nav>
-  </header>
+    <p class="lateral-frase" aria-hidden="true">Encomenda na aula,<br>levanta no intervalo.</p>
+  </aside>
 
-  <main class="conteudo">
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Menu do dia</h1>
+  <div class="area">
+    <header class="faixa">
+      <div class="faixa-foto" aria-hidden="true"></div>
+      <div class="faixa-topo">
+        <div class="grupo-topo">
+        <details class="menu-utilizador">
+          <summary><span class="avatar" data-avatar aria-hidden="true"></span><span class="nome-curto" data-utilizador-nome></span><svg class="seta" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="menu-lista">
+            <form method="post" action="../logout"><button type="submit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sair</span></button></form>
+          </div>
+        </details>
+        <button type="button" class="saldo-cartao" data-saldo-botao aria-pressed="false" aria-label="Mostrar saldo do cartão" title="Mostrar saldo" hidden><svg class="icone-cartao" viewBox="0 0 32 22" width="30" height="21" aria-hidden="true"><rect x="1" y="1" width="30" height="20" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="5.5" width="30" height="3.5" fill="currentColor"/><rect x="5" y="12.5" width="6.5" height="5" rx="1.2" fill="#ffc629"/><path d="M15 15h8M15 17.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="saldo-valor" data-saldo aria-live="polite"></span></button>
+        <a class="botao-carrinho" href="#carrinho" aria-label="Ver o pedido"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/></svg><span class="bolha" id="topo-artigos">0</span><span class="total-curto" id="topo-total">0,00 €</span></a>
+        </div>
+      </div>
+      <div class="faixa-titulo">
+        <h1>Menu do <em>dia</em></h1>
         <p>Escolhe agora, paga com o cartão e levanta ao balcão no intervalo.</p>
       </div>
-    </div>
+    </header>
 
-    <div class="grelha-menu">
-      <section aria-labelledby="titulo-produtos">
-        <h2 id="titulo-produtos" class="sr-only">Produtos</h2>
-        <div class="chips" id="filtros" role="toolbar" aria-label="Filtrar por categoria"></div>
-        <div id="produtos" aria-live="polite">
-          <p class="vazio-grande">A carregar o menu…</p>
-        </div>
-      </section>
+    <main class="painel">
+      <div class="grelha-menu">
+        <section aria-labelledby="titulo-produtos">
+          <h2 id="titulo-produtos" class="sr-only">Produtos</h2>
+          <div class="chips" id="filtros" role="toolbar" aria-label="Filtrar por categoria"></div>
+          <div id="produtos" aria-live="polite">
+            <p class="vazio-grande">A carregar o menu…</p>
+          </div>
+        </section>
 
-      <aside class="cartao carrinho" id="carrinho" aria-labelledby="titulo-carrinho">
-        <h2 id="titulo-carrinho">O teu pedido <span id="carrinho-contador" class="ajuda"></span></h2>
-        <ul id="carrinho-linhas"></ul>
-        <div class="total"><span>Total</span><span id="carrinho-total">0,00 €</span></div>
+        <aside class="cartao carrinho" id="carrinho" aria-labelledby="titulo-carrinho">
+          <h2 id="titulo-carrinho"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><circle cx="9" cy="20" r="1.8"/><circle cx="18" cy="20" r="1.8"/><path d="M1.5 2.5h3.3a1 1 0 0 1 1 .8L6.3 6H21a1 1 0 0 1 1 1.2l-1.6 7.4a2 2 0 0 1-2 1.6H9.2a2 2 0 0 1-2-1.6L4 4.5H1.5a1 1 0 0 1 0-2z"/></svg>O teu pedido <span id="carrinho-contador" class="ajuda"></span></h2>
+          <ul id="carrinho-linhas"></ul>
+          <div class="total"><span>Total</span><span id="carrinho-total">0,00 €</span></div>
 
-        <div class="campo">
-          <label for="intervalo">Levantar no intervalo</label>
-          <select id="intervalo" required></select>
-          <p class="ajuda">As encomendas fecham 15 minutos antes de cada intervalo.</p>
-        </div>
-        <button class="btn btn-bloco" id="btn-pagar" type="button" disabled>Pagar com o cartão</button>
-      </aside>
-    </div>
-    <p class="creditos">Fotografias do Wikimedia Commons, com licenças livres. <a href="../creditos.html">Ver créditos</a>.</p>
-  </main>
+          <div class="campo">
+            <label for="intervalo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Levantar no intervalo</label>
+            <select id="intervalo" required></select>
+            <p class="ajuda">As encomendas fecham 15 minutos antes de cada intervalo.</p>
+          </div>
+          <button class="btn btn-bloco" id="btn-pagar" type="button" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg><span>Pagar com o cartão</span></button>
+        </aside>
+      </div>
+      <p class="creditos">Fotografias do Wikimedia Commons, com licenças livres. <a href="../creditos.html">Ver créditos</a>.</p>
+    </main>
+    <svg class="onda-canto" viewBox="0 0 420 300" aria-hidden="true" preserveAspectRatio="xMaxYMax meet"><path d="M420 40C330 150 220 220 40 300h380z" fill="#1d2d50"/><path d="M420 40C330 150 220 220 40 300" fill="none" stroke="#e9b21f" stroke-width="5"/><path d="M420 92C350 180 270 238 150 300" fill="none" stroke="#e9b21f" stroke-opacity=".35" stroke-width="2"/></svg>
+  </div>
 
   <div class="barra-carrinho" id="barra-carrinho">
     <span><strong id="barra-total">0,00 €</strong> <span id="barra-artigos">0 artigos</span></span>

@@ -212,3 +212,13 @@ export function ligarWebSocket(caminho, aoReceber, aoMudarEstado = () => {}) {
   };
   ligar();
 }
+
+/* Menu do utilizador (canto superior direito): fecha ao clicar fora ou com Esc. */
+document.addEventListener('click', (ev) => {
+  document.querySelectorAll('details.menu-utilizador[open]').forEach((d) => {
+    if (!d.contains(ev.target)) d.removeAttribute('open');
+  });
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') document.querySelectorAll('details.menu-utilizador[open]').forEach((d) => d.removeAttribute('open'));
+});

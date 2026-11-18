@@ -680,3 +680,311 @@ ul.mensagens li.erro { background: var(--vermelho-claro); border-color: var(--ve
 .pedido-enviado { text-align: center; }
 .pedido-enviado svg { margin-bottom: .5rem; }
 .proximos-passos { margin: 1rem 0 1.25rem; padding-left: 1.2rem; display: grid; gap: .4rem; color: var(--tinta-2); font-size: var(--t-sm); }
+
+/* ==========================================================================
+   Aplicação com barra lateral (v3)
+   Barra lateral azul-marinho com o logótipo, faixa de topo com fotografia,
+   painel claro com a curva por cima, categorias em "pílulas" e pedido à direita.
+   ========================================================================== */
+.app {
+  --lateral: 232px;
+  --dourado: #e9b21f;
+  --painel-fundo: #f4f5f8;
+  --sombra-cartao: 0 1px 2px rgba(20, 31, 56, .06), 0 6px 18px rgba(20, 31, 56, .08);
+  --letra-script: "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
+  background: var(--painel-fundo);
+}
+
+/* ------------------------------------------------------- Barra lateral */
+.lateral {
+  position: fixed; inset: 0 auto 0 0; z-index: 30;
+  width: var(--lateral);
+  display: flex; flex-direction: column;
+  padding: 1.75rem 1.1rem 1.5rem;
+  color: #c9d1e0;
+  background:
+    radial-gradient(120% 60% at 0% 100%, rgba(233, 178, 31, .10), transparent 60%),
+    linear-gradient(180deg, #1d2d50 0%, #16223d 100%);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, .05);
+}
+.lateral-marca { display: block; padding: .25rem .4rem 0; margin-bottom: 2.25rem; }
+.lateral-marca img { display: block; width: 100%; max-width: 188px; height: auto; }
+.lateral-area {
+  display: block; margin-top: .55rem; padding-left: .1rem;
+  font-size: var(--t-xs); font-weight: 600; letter-spacing: .02em; color: #8f9bb3;
+}
+
+.lateral-nav { display: grid; gap: .3rem; }
+.lateral-nav a {
+  display: flex; align-items: center; gap: .85rem;
+  min-height: 46px; padding: .6rem 1rem;
+  border-radius: 999px;
+  color: #dfe4ee; text-decoration: none; font-weight: 500;
+  transition: background-color .15s, color .15s;
+}
+.lateral-nav a svg { flex: none; width: 21px; height: 21px; }
+.lateral-nav a:hover { background: rgba(255, 255, 255, .07); color: var(--branco); }
+.lateral-nav a[aria-current="page"] {
+  background: linear-gradient(180deg, #ffd04a 0%, var(--dourado) 100%);
+  color: var(--marinho); font-weight: 700;
+  box-shadow: 0 6px 16px -6px rgba(233, 178, 31, .65);
+}
+.lateral-nav .contador-pendentes { margin-left: auto; }
+
+.lateral-frase {
+  margin: auto 0 0; padding: 2rem .4rem 0;
+  font-family: var(--letra-script); font-size: 1.45rem; line-height: 1.25;
+  color: #e8d9ad; transform: rotate(-6deg); transform-origin: left bottom;
+}
+.lateral-frase::after {
+  content: ""; display: block; width: 78%; height: 2px; margin-top: .35rem;
+  background: linear-gradient(90deg, var(--dourado), rgba(233, 178, 31, 0));
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- Área */
+.area { margin-left: var(--lateral); min-height: 100vh; position: relative; overflow-x: clip; }
+
+/* Faixa de topo com fotografia */
+.faixa {
+  position: relative; isolation: isolate;
+  min-height: 210px; padding: 1.5rem 2.5rem 4.25rem;
+  color: var(--branco);
+  background: #17243f;
+  overflow: hidden;
+}
+.faixa-foto {
+  position: absolute; inset: 0 0 0 auto; z-index: -1;
+  width: min(62%, 720px);
+  background: url("../img/fotos/cafe.jpg") center 40% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  filter: saturate(.9) brightness(.82);
+}
+.faixa::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, #17243f 0%, rgba(23, 36, 63, .88) 38%, rgba(23, 36, 63, .25) 75%, rgba(23, 36, 63, .45) 100%),
+    linear-gradient(0deg, rgba(23, 36, 63, .55), transparent 55%);
+}
+.faixa-compacta { min-height: 0; padding-bottom: 3.5rem; }
+.faixa-compacta .faixa-foto { width: min(40%, 460px); opacity: .7; }
+
+.faixa-topo { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; min-height: 46px; }
+
+.faixa-titulo { margin-top: .75rem; max-width: 34rem; }
+.faixa-titulo h1 {
+  font-family: var(--letra-texto); font-weight: 700;
+  font-size: clamp(2.2rem, 4.2vw, 3.3rem); letter-spacing: -.02em; line-height: 1.02;
+  margin: 0 0 .5rem;
+}
+.faixa-titulo h1 em { font-style: normal; color: var(--senha); }
+.faixa-titulo h1::after {
+  content: ""; display: block; width: 4.5rem; height: 3px; margin-top: .55rem;
+  background: var(--senha); border-radius: 2px;
+}
+.faixa-titulo p { margin: 0; color: #d6dcea; font-size: var(--t-md); }
+.faixa-compacta .faixa-titulo h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+
+/* Grupo do utilizador, cartão e carrinho (canto superior direito) */
+.grupo-topo {
+  display: flex; align-items: center; gap: .25rem;
+  padding: .3rem; border-radius: 16px;
+  background: rgba(13, 21, 38, .55);
+  border: 1px solid rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.grupo-topo > * + * { border-left: 1px solid rgba(255, 255, 255, .12); }
+.grupo-topo .saldo-cartao { border: 0; background: none; border-radius: 12px; min-height: 42px; padding: .3rem .75rem; }
+.grupo-topo .saldo-cartao:hover { background: rgba(255, 255, 255, .08); }
+
+.menu-utilizador { position: relative; }
+.menu-utilizador summary {
+  display: flex; align-items: center; gap: .6rem;
+  min-height: 42px; padding: .25rem .75rem .25rem .3rem; border-radius: 12px;
+  list-style: none; cursor: pointer; color: var(--branco); font-weight: 600; font-size: var(--t-sm);
+}
+.menu-utilizador summary::-webkit-details-marker { display: none; }
+.menu-utilizador summary:hover { background: rgba(255, 255, 255, .08); }
+.menu-utilizador summary .avatar { width: 36px; height: 36px; font-size: var(--t-sm); }
+.menu-utilizador summary .seta { transition: transform .2s; opacity: .8; }
+.menu-utilizador[open] summary .seta { transform: rotate(180deg); }
+.menu-utilizador .menu-lista {
+  position: absolute; right: 0; top: calc(100% + .5rem); z-index: 40;
+  min-width: 200px; padding: .4rem;
+  background: var(--branco); color: var(--tinta);
+  border-radius: 12px; box-shadow: 0 12px 32px rgba(14, 22, 40, .28);
+}
+.menu-utilizador .menu-lista form { margin: 0; }
+.menu-utilizador .menu-lista button, .menu-utilizador .menu-lista a {
+  display: flex; align-items: center; gap: .6rem; width: 100%;
+  padding: .6rem .75rem; border: 0; border-radius: 8px; background: none;
+  font: inherit; color: inherit; text-decoration: none; text-align: left; cursor: pointer;
+}
+.menu-utilizador .menu-lista button:hover, .menu-utilizador .menu-lista a:hover { background: var(--papel); }
+.menu-utilizador .menu-lista .email { padding: .5rem .75rem .6rem; font-size: var(--t-xs); color: var(--tinta-2); border-bottom: 1px solid var(--linha); margin-bottom: .3rem; word-break: break-all; }
+
+.botao-carrinho {
+  position: relative;
+  display: flex; align-items: center; gap: .7rem;
+  min-height: 42px; padding: .25rem .9rem .25rem .7rem; border-radius: 12px;
+  color: var(--branco); text-decoration: none; font-weight: 700;
+}
+.botao-carrinho:hover { background: rgba(255, 255, 255, .08); }
+.botao-carrinho .bolha {
+  position: absolute; top: 1px; left: 26px;
+  display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 999px; background: var(--senha); color: var(--marinho);
+  font-size: .7rem; font-weight: 800; box-shadow: 0 0 0 2px #17243f;
+}
+
+/* Painel claro com a curva por cima da faixa */
+.painel {
+  position: relative; z-index: 1;
+  margin-top: -2.75rem;
+  padding: 1.75rem 2.5rem 3rem;
+  background: var(--painel-fundo);
+  border-top-left-radius: 56px;
+  min-height: calc(100vh - 200px);
+}
+.painel > .cabecalho-pagina:first-child { margin-top: .25rem; }
+
+/* Curva decorativa no canto inferior direito */
+.onda-canto {
+  position: absolute; right: 0; bottom: 0; z-index: 0;
+  width: min(34vw, 420px); height: auto; pointer-events: none;
+}
+
+/* ------------------------------------------------------ Menu (v3) */
+.app .grelha-menu { gap: 2.25rem; }
+@media (min-width: 1100px) { .app .grelha-menu { grid-template-columns: minmax(0, 1fr) 350px; } }
+@media (min-width: 920px) and (max-width: 1099px) { .app .grelha-menu { grid-template-columns: minmax(0, 1fr) 310px; } }
+
+.app .chips {
+  gap: .6rem; flex-wrap: wrap; overflow: visible;
+  padding-bottom: 1.25rem; margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--linha);
+}
+.app .chip {
+  display: inline-flex; align-items: center; gap: .55rem;
+  min-height: 42px; padding: .45rem 1.2rem .45rem 1rem; margin: 0;
+  border: 0; border-radius: 999px;
+  background: var(--marinho); color: var(--branco);
+  font-weight: 600; font-size: var(--t-sm);
+  box-shadow: 0 4px 10px -4px rgba(27, 42, 74, .5);
+  transition: background-color .15s, transform .15s;
+}
+.app .chip svg { width: 19px; height: 19px; flex: none; }
+.app .chip:hover { background: var(--marinho-2); color: var(--branco); }
+.app .chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffd04a 0%, var(--dourado) 100%);
+  color: var(--marinho); border: 0;
+  box-shadow: 0 6px 14px -6px rgba(233, 178, 31, .75);
+}
+
+.app .menu-categoria { margin-bottom: 2.25rem; }
+.app .menu-categoria h2 {
+  align-items: center; gap: .7rem;
+  border-bottom: 0; padding: 0 0 0 .85rem; margin-bottom: .25rem;
+  font-family: var(--letra-texto); font-size: var(--t-xl); letter-spacing: -.01em;
+  position: relative;
+}
+.app .menu-categoria h2::before {
+  content: ""; position: absolute; left: 0; top: .1em; bottom: .1em; width: 4px;
+  border-radius: 2px; background: var(--dourado);
+}
+
+.app .lista-produtos.grelha { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.1rem; padding-top: .9rem; }
+.app .cartao-produto {
+  border: 0; border-radius: 12px;
+  box-shadow: var(--sombra-cartao);
+  transition: box-shadow .2s, transform .2s;
+}
+.app .cartao-produto:hover { box-shadow: 0 2px 4px rgba(20, 31, 56, .06), 0 12px 26px rgba(20, 31, 56, .12); }
+.app .cartao-produto .foto { aspect-ratio: 16 / 10; }
+.app .cartao-produto .info { padding: .8rem 1rem .6rem; gap: .1rem; }
+.app .cartao-produto .item-nome { font-weight: 600; }
+.app .cartao-produto .item-preco { font-family: var(--letra-texto); font-size: 1.45rem; font-weight: 800; color: var(--tinta); letter-spacing: -.01em; }
+.app .cartao-produto .acao { padding: 0 1rem 1rem; }
+.app .cartao-produto .acao .btn { border-radius: 8px; min-height: 42px; }
+.app .cartao-produto .acao .btn svg { width: 18px; height: 18px; }
+.app .cartao-produto.no-carrinho { box-shadow: 0 0 0 2px var(--dourado), var(--sombra-cartao); }
+
+/* Pedido (direita) */
+.app .carrinho {
+  top: 1.5rem; border: 0; border-radius: 16px;
+  box-shadow: 0 2px 4px rgba(20, 31, 56, .05), 0 14px 34px rgba(20, 31, 56, .12);
+}
+.app .carrinho h2 {
+  justify-content: flex-start; align-items: center; gap: .6rem;
+  font-family: var(--letra-texto); font-size: var(--t-lg); padding-top: 1.15rem; padding-bottom: 1rem;
+}
+.app .carrinho h2 svg { color: var(--marinho); flex: none; }
+.app .carrinho h2 .ajuda { margin-left: auto; }
+.app .carrinho .vazio {
+  display: grid; justify-items: center; gap: .3rem; text-align: center;
+  padding: 1.75rem 0 1.5rem; color: var(--tinta-2);
+}
+.app .carrinho .vazio svg { color: var(--marinho); margin-bottom: .4rem; }
+.app .carrinho .vazio strong { color: var(--tinta); font-weight: 500; }
+.app .carrinho .vazio span { font-size: var(--t-sm); }
+.app .total { background: none; padding-top: 1.1rem; padding-bottom: 1.1rem; font-size: var(--t-lg); font-weight: 700; }
+.app .total span:last-child { font-family: var(--letra-texto); font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
+.app .carrinho label { display: flex; align-items: center; gap: .5rem; font-size: var(--t-md); }
+.app .carrinho select { border-radius: 8px; }
+.app #btn-pagar {
+  min-height: 50px; border-radius: 999px; border: 0;
+  background: linear-gradient(180deg, #ffd04a 0%, var(--dourado) 100%);
+  color: var(--marinho); font-weight: 700;
+  box-shadow: 0 8px 18px -8px rgba(233, 178, 31, .8);
+}
+.app #btn-pagar:hover:not(:disabled) { filter: brightness(1.04); }
+.app #btn-pagar:disabled { background: #e7e9ee; color: #8a92a3; box-shadow: none; }
+
+.app .creditos { position: relative; z-index: 1; }
+
+/* Outras páginas dentro do painel */
+.app .cabecalho-pagina h1 { font-family: var(--letra-texto); letter-spacing: -.015em; }
+.app .cartao { border: 0; border-radius: 14px; box-shadow: var(--sombra-cartao); }
+.app .senha { border: 0; border-radius: 10px; box-shadow: var(--sombra-cartao); }
+.app .senha::before, .app .senha::after { background: var(--painel-fundo); border: 0; }
+.app .faixa .ligacao { color: #d6dcea; }
+.app .faixa select { width: auto; min-width: 220px; border: 0; border-radius: 10px; }
+
+/* ------------------------------------------------------------ Ecrãs pequenos */
+@media (max-width: 919px) {
+  .lateral {
+    position: sticky; inset: auto; top: 0;
+    width: auto; flex-direction: row; align-items: center; gap: .75rem;
+    padding: .6rem .9rem;
+  }
+  .lateral-marca { margin: 0; padding: 0; flex: none; }
+  .lateral-marca img { width: 128px; }
+  .lateral-area, .lateral-frase { display: none; }
+  .lateral-nav { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+  .lateral-nav a { min-height: 38px; padding: .4rem .8rem; flex: none; font-size: var(--t-sm); }
+  .lateral-nav a span { white-space: nowrap; }
+  .area { margin-left: 0; }
+  .faixa { padding: 1rem 1.1rem 3.5rem; min-height: 0; }
+  .faixa-foto { width: 100%; opacity: .45; }
+  .painel { padding: 1.5rem 1.1rem 3rem; border-top-left-radius: 32px; }
+  .onda-canto { display: none; }
+}
+@media (max-width: 600px) {
+  .lateral-nav a span { display: none; }
+  .menu-utilizador summary .nome-curto, .botao-carrinho .total-curto { display: none; }
+  .faixa-topo { justify-content: stretch; }
+  .grupo-topo { margin-left: auto; }
+}
+.app .carrinho li.vazio { grid-template-columns: minmax(0, 1fr); border-bottom: 0; }
+.lateral-nav a span { white-space: nowrap; }
+.lateral-nav a { padding: .6rem .9rem; gap: .75rem; }
+@media (max-width: 600px) {
+  .app .lista-produtos.grelha { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .app .chips { flex-wrap: nowrap; overflow-x: auto; margin-right: -1.1rem; padding-right: 1.1rem; scrollbar-width: none; }
+  .app .chip { flex: none; }
+  .app .cartao-produto .info { padding: .65rem .75rem .5rem; }
+  .app .cartao-produto .acao { padding: 0 .75rem .75rem; }
+  .app .cartao-produto .item-preco { font-size: 1.2rem; }
+}
+.onda-canto { z-index: 2; width: min(26vw, 320px); }

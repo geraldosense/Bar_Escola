@@ -4,7 +4,7 @@
  */
 import {
   NOMES_ESTADO, api, carregarUtilizador, esc, euros, hora, horaDe, ligarWebSocket, mostrarErro, toast,
-} from './common.js';
+} from './common.js?v=3';
 
 const ORDEM = ['PAGA', 'EM_PREPARACAO', 'PRONTA', 'ENTREGUE'];
 const $ = (id) => document.getElementById(id);

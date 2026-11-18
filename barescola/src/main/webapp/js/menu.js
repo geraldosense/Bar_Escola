@@ -4,7 +4,7 @@
  */
 import {
   api, atualizarSaldo, carregarUtilizador, esc, euros, hora, mostrarErro, toast,
-} from './common.js';
+} from './common.js?v=3';
 
 const CHAVE_CARRINHO = 'barescola.carrinho';
 const MAX_POR_PRODUTO = 20;
@@ -100,7 +100,7 @@ async function pagar() {
 
   const botao = $('btn-pagar');
   botao.disabled = true;
-  botao.textContent = 'A pagar...';
+  botao.querySelector('span').textContent = 'A pagar...';
   try {
     const pagamento = await api('/encomendas', { method: 'POST', body: { intervaloId, linhas } });
     estado.carrinho.clear();
@@ -112,18 +112,32 @@ async function pagar() {
   } catch (e) {
     mostrarErro(e);
   } finally {
-    botao.textContent = 'Pagar com o cartão';
+    botao.querySelector('span').textContent = 'Pagar com o cartão';
     desenharCarrinho();
   }
 }
 
 /* --------------------------------------------------------------- Desenho */
 
+/* Ícones das categorias (traço, 24×24). Categoria nova sem ícone → garfo e faca. */
+const ICONES_CATEGORIA = {
+  todas: '<path d="M4 3v8a3 3 0 0 0 3 3v7"/><path d="M10 3v8"/><path d="M7 3v4"/><path d="M18 21V3c-2.5 1-4 3.5-4 7v4h4"/>',
+  bebidas: '<path d="M5 8h12v5a6 6 0 0 1-12 0z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5c-.6.8-.6 1.7 0 2.5M11.5 2.5c-.6.8-.6 1.7 0 2.5"/><path d="M4 21h14"/>',
+  bolos: '<path d="M3.5 15.5c0-4.7 3.8-8.5 8.5-8.5s8.5 3.8 8.5 8.5z"/><path d="M8 11.5l1.5 4M12 9.5v6M16 11.5l-1.5 4"/><path d="M2.5 15.5h19"/>',
+  fruta: '<path d="M12 7.5c-1.4-1-3.9-1.3-5.6.2C4.2 9.6 4.5 14 6.6 17.3 8 19.6 9.8 21 12 19.9c2.2 1.1 4-.3 5.4-2.6 2.1-3.3 2.4-7.7.2-9.6-1.7-1.5-4.2-1.2-5.6-.2z"/><path d="M12 7.5c0-2 .8-3.6 2.5-4.5"/>',
+  sandes: '<path d="M3 10l9-6 9 6"/><path d="M3 10h18v2.5H3z"/><path d="M4 15.5c1.5 0 1.5 1 3 1s1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/><path d="M3 19.5h18"/>',
+};
+function iconeCategoria(c) {
+  const chave = semAcentos(c).split(' ')[0];
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES_CATEGORIA[chave] ?? ICONES_CATEGORIA.todas}</svg>`;
+}
+const ICONE_CARRINHO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/></svg>';
+
 function desenharFiltros() {
   const categorias = ['Todas', ...new Set(estado.produtos.map((p) => p.categoria))];
   $('filtros').innerHTML = categorias.map((c) => `
     <button type="button" class="chip" data-categoria="${esc(c)}"
-            aria-pressed="${c === estado.categoria}">${esc(c)}</button>`).join('');
+            aria-pressed="${c === estado.categoria}">${iconeCategoria(c)}<span>${esc(c)}</span></button>`).join('');
 }
 
 function desenharIntervalos() {
@@ -204,7 +218,7 @@ function linhaProduto(p) {
   const controlo = !p.disponivel
     ? '<button type="button" class="btn btn-bloco" disabled>Indisponível</button>'
     : qtd === 0
-      ? `<button type="button" class="btn btn-bloco" data-adicionar="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido">Adicionar</button>`
+      ? `<button type="button" class="btn btn-bloco" data-adicionar="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido">${ICONE_CARRINHO}<span>Adicionar</span></button>`
       : `<div class="quantidade">
            <button type="button" class="btn btn-secundario btn-redondo" data-remover="${p.id}" aria-label="Menos ${esc(p.nome)}">−</button>
            <strong aria-label="${qtd} no pedido">${qtd}</strong>
@@ -258,10 +272,16 @@ function desenharCarrinho() {
       </li>`;
   }).join('');
 
-  $('carrinho-linhas').innerHTML = linhas || '<li class="vazio">Ainda não escolheste nada. Toca em + num produto do menu.</li>';
+  $('carrinho-linhas').innerHTML = linhas || `<li class="vazio">
+      <svg viewBox="0 0 64 56" width="76" height="66" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h8l7.5 31.5a3 3 0 0 0 2.9 2.3h28.2a3 3 0 0 0 2.9-2.2L59 13H14.5"/><circle cx="25" cy="48" r="4"/><circle cx="48" cy="48" r="4"/></svg>
+      <strong>Ainda não escolheste nada.</strong>
+      <span>Toca em «Adicionar» num produto do menu.</span>
+    </li>`;
   $('carrinho-total').textContent = euros(total);
   $('carrinho-contador').textContent = artigos ? `${artigos} artigo${artigos > 1 ? 's' : ''}` : '';
   $('barra-total').textContent = euros(total);
+  $('topo-total').textContent = euros(total);
+  $('topo-artigos').textContent = artigos;
   $('barra-artigos').textContent = `${artigos} artigo${artigos === 1 ? '' : 's'}`;
   $('btn-pagar').disabled = artigos === 0 || !$('intervalo').value;
 }
