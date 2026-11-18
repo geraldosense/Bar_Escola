@@ -123,13 +123,68 @@ export async function carregarUtilizador() {
   return eu;
 }
 
+/* ----------------------------------------------------- Saldo (cartão) */
+
+const saldoEstado = { valor: null, visivel: false, temporizador: null };
+const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Atualiza o saldo guardado; só aparece no ecrã quando o aluno toca no cartão. */
 export function atualizarSaldo(saldo) {
-  const el = document.querySelector('[data-saldo]');
-  if (el && saldo !== undefined && saldo !== null) {
-    el.textContent = euros(saldo);
-    el.hidden = false;
-  }
+  if (saldo === undefined || saldo === null) return;
+  const botao = document.querySelector('[data-saldo-botao]');
+  if (!botao) return;
+  saldoEstado.valor = Number(saldo);
+  botao.hidden = false;
+  if (saldoEstado.visivel) document.querySelector('[data-saldo]').textContent = euros(saldoEstado.valor);
 }
+
+/** Conta de 0 até ao valor (≈ 600 ms, a abrandar no fim). */
+function contarAte(el, alvo) {
+  if (reduzirMovimento() || document.hidden) { el.textContent = euros(alvo); return; }
+  const inicio = performance.now();
+  const duracao = 600;
+  let terminado = false;
+  const passo = (agora) => {
+    if (terminado) return;
+    const t = Math.min(1, (agora - inicio) / duracao);
+    el.textContent = t < 1 ? euros(alvo * (1 - (1 - t) ** 3)) : euros(alvo);
+    if (t < 1) requestAnimationFrame(passo); else terminado = true;
+  };
+  requestAnimationFrame(passo);
+  // garante o valor exato mesmo que o browser pause as animações (separador em segundo plano)
+  setTimeout(() => { terminado = true; el.textContent = euros(alvo); }, duracao + 80);
+}
+
+function alternarSaldo(botao) {
+  const valor = botao.querySelector('[data-saldo]');
+  clearTimeout(saldoEstado.temporizador);
+
+  if (saldoEstado.visivel) {                     // esconder
+    saldoEstado.visivel = false;
+    botao.classList.remove('a-pensar', 'revelado');
+    botao.setAttribute('aria-pressed', 'false');
+    botao.setAttribute('aria-label', 'Mostrar saldo do cartão');
+    botao.title = 'Mostrar saldo';
+    valor.textContent = '';
+    return;
+  }
+  saldoEstado.visivel = true;                    // mostrar: "a pensar" → valor
+  botao.setAttribute('aria-pressed', 'true');
+  botao.setAttribute('aria-label', 'Esconder saldo do cartão');
+  botao.title = 'Esconder saldo';
+  botao.classList.add('a-pensar');
+  valor.innerHTML = '<span class="pontos" aria-label="A consultar o saldo"><i></i><i></i><i></i></span>';
+  saldoEstado.temporizador = setTimeout(() => {
+    botao.classList.remove('a-pensar');
+    botao.classList.add('revelado');
+    contarAte(valor, saldoEstado.valor ?? 0);
+  }, reduzirMovimento() ? 0 : 850);
+}
+
+document.addEventListener('click', (ev) => {
+  const botao = ev.target.closest('[data-saldo-botao]');
+  if (botao) alternarSaldo(botao);
+});
 
 /* --------------------------------------------------------------- WebSocket */
 

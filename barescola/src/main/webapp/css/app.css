@@ -114,12 +114,6 @@ a { color: var(--marinho-2); }
 }
 .avatar:empty { display: none; }
 .topo .nome { color: var(--branco); font-weight: 500; }
-.topo .saldo {
-  display: inline-flex; align-items: baseline; gap: .4rem;
-  padding: .3rem .7rem; border-radius: 999px;
-  background: rgba(255, 255, 255, .1); color: var(--branco); font-weight: 700;
-}
-.topo .saldo::before { content: "Saldo"; color: #aab4c8; font-weight: 500; font-size: var(--t-xs); }
 .topo form { margin: 0; }
 .topo .btn-sair {
   display: inline-flex; align-items: center; gap: .4rem;
@@ -587,59 +581,86 @@ ul.mensagens li.erro { background: var(--vermelho-claro); border-color: var(--ve
 .alerta ul { margin: .4rem 0 0; padding-left: 1.1rem; }
 
 /* ------------------------------------------------- Subcabeçalho de navegação */
-.abrir-navegacao {
-  display: inline-flex; align-items: center; gap: .35rem;
-  padding: .4rem .7rem; border-radius: var(--r-controlo);
-  border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06);
-  color: var(--branco); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer;
-}
-.abrir-navegacao:hover { background: rgba(255, 255, 255, .12); }
-.abrir-navegacao .seta { transition: transform .2s ease; }
-
+/* Amarelo da marca. Abre ao passar o rato no cabeçalho (computador) ou com o teclado;
+   em ecrãs táteis fica sempre visível por baixo do cabeçalho. */
 .subtopo {
   position: absolute; left: 0; right: 0; top: 100%;
-  background: var(--branco);
-  border-bottom: 1px solid var(--linha);
-  box-shadow: 0 10px 24px rgba(27, 42, 74, .12);
-  opacity: 0; visibility: hidden; transform: translateY(-6px);
-  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  background: var(--senha);
+  box-shadow: 0 12px 28px -12px rgba(27, 42, 74, .45);
+  clip-path: inset(0 0 100% 0);
+  opacity: 0; visibility: hidden;
+  transition:
+    clip-path .32s cubic-bezier(.2, .8, .2, 1) .18s,
+    opacity .2s ease .18s,
+    visibility 0s linear .5s;
 }
-/* zona invisível que "liga" o cabeçalho ao subcabeçalho, para o rato não o perder */
-.subtopo::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+/* ponte invisível entre o cabeçalho e o subcabeçalho, para o rato não "cair" no meio */
+.subtopo::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
 .subtopo-interior {
-  max-width: 1160px; margin: 0 auto; padding: .5rem 1rem;
-  display: flex; gap: .25rem; flex-wrap: wrap;
+  max-width: 1160px; margin: 0 auto; padding: .45rem 1rem;
+  display: flex; gap: .25rem;
 }
 .subtopo a {
-  position: relative;
   display: inline-flex; align-items: center; gap: .5rem;
-  padding: .6rem .9rem; border-radius: var(--r-controlo);
-  color: var(--tinta); text-decoration: none; font-weight: 500;
+  padding: .55rem .9rem; border-radius: var(--r-controlo);
+  color: var(--marinho); text-decoration: none; font-weight: 600;
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity .2s ease, transform .25s cubic-bezier(.2, .8, .2, 1), background-color .15s;
 }
-.subtopo a svg { color: var(--tinta-2); }
-.subtopo a:hover { background: var(--papel); }
-.subtopo a:hover svg { color: var(--marinho); }
-.subtopo a[aria-current="page"] { color: var(--marinho); font-weight: 700; background: var(--senha-claro); }
-.subtopo a[aria-current="page"] svg { color: var(--marinho); }
+.subtopo a:hover { background: rgba(27, 42, 74, .1); }
+.subtopo a[aria-current="page"] { background: var(--marinho); color: var(--branco); }
+.subtopo a[aria-current="page"] svg { color: var(--senha); }
 
-/* aparece ao passar o rato no cabeçalho, com o teclado ou com o botão */
 @media (hover: hover) {
-  .topo:hover .subtopo { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  .topo:hover .abrir-navegacao .seta { transform: rotate(180deg); }
-}
-.topo:focus-within .subtopo,
-.topo.navegacao-aberta .subtopo { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.topo.navegacao-aberta .abrir-navegacao .seta { transform: rotate(180deg); }
-
-@media (max-width: 760px) {
-  .abrir-navegacao { order: 2; margin-left: auto; padding: .5rem .6rem; }
-  .abrir-navegacao span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .abrir-navegacao .seta { display: none; }
-  .abrir-navegacao::before {
-    content: ""; width: 18px; height: 2px; margin: 6px 0; border-radius: 2px;
-    background: currentColor; box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+  .topo:hover .subtopo,
+  .topo:has(:focus-visible) .subtopo {
+    clip-path: inset(0 0 -40px 0); opacity: 1; visibility: visible;
+    transition:
+      clip-path .38s cubic-bezier(.2, .8, .2, 1) .08s,
+      opacity .18s ease .08s,
+      visibility 0s linear 0s;
   }
-  .topo .utilizador { order: 3; margin-left: .5rem; }
-  .subtopo-interior { flex-direction: column; padding: .5rem; }
-  .subtopo a { padding: .8rem .9rem; }
+  .topo:hover .subtopo a,
+  .topo:has(:focus-visible) .subtopo a { opacity: 1; transform: none; }
+  .topo:hover .subtopo a:nth-child(1), .topo:has(:focus-visible) .subtopo a:nth-child(1) { transition-delay: .14s, .14s, 0s; }
+  .topo:hover .subtopo a:nth-child(2), .topo:has(:focus-visible) .subtopo a:nth-child(2) { transition-delay: .19s, .19s, 0s; }
+  .topo:hover .subtopo a:nth-child(3), .topo:has(:focus-visible) .subtopo a:nth-child(3) { transition-delay: .24s, .24s, 0s; }
+  .topo:hover .subtopo a:nth-child(4), .topo:has(:focus-visible) .subtopo a:nth-child(4) { transition-delay: .29s, .29s, 0s; }
 }
+
+/* Ecrãs táteis: sem "passar o rato", por isso o subcabeçalho fica sempre à vista */
+@media (hover: none) {
+  .subtopo { position: static; clip-path: none; opacity: 1; visibility: visible; box-shadow: none; transition: none; }
+  .subtopo::before { display: none; }
+  .subtopo-interior { overflow-x: auto; padding: .35rem .75rem; scrollbar-width: none; }
+  .subtopo a { opacity: 1; transform: none; flex: none; padding: .5rem .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subtopo, .subtopo a { transition: none !important; }
+}
+
+/* ----------------------------------------------------- Saldo (cartão) */
+.saldo-cartao {
+  display: inline-flex; align-items: center; gap: .55rem;
+  min-height: 38px; padding: .3rem .6rem;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px;
+  background: rgba(255, 255, 255, .06); color: var(--branco);
+  font: inherit; cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.saldo-cartao:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .4); }
+.saldo-cartao .icone-cartao { display: block; flex: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.saldo-cartao[aria-pressed="true"] .icone-cartao { transform: rotate(-8deg) scale(.92); }
+.saldo-valor { display: inline-block; overflow: hidden; white-space: nowrap; font-weight: 700; }
+.saldo-valor:empty { display: none; }
+.saldo-cartao.revelado .saldo-valor { animation: saldo-entrar .35s ease-out; }
+@keyframes saldo-entrar { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* "a pensar": três pontos a pulsar */
+.pontos { display: inline-flex; gap: 4px; align-items: center; height: 1em; padding: 0 .2rem; }
+.pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--senha); animation: pensar 1s ease-in-out infinite; }
+.pontos i:nth-child(2) { animation-delay: .15s; }
+.pontos i:nth-child(3) { animation-delay: .3s; }
+@keyframes pensar { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+

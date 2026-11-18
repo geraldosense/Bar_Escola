@@ -15,13 +15,11 @@
   <title>Menu (JSP) | BarEscola</title>
   <link rel="stylesheet" href="${pageContext.request.contextPath}/css/app.css">
   <link rel="icon" type="image/svg+xml" href="/barescola/favicon.svg">
-  <script src="${pageContext.request.contextPath}/js/navegacao.js" defer></script>
 </head>
 <body>
 <header class="topo">
     <div class="topo-interior">
   <a class="marca" href="${pageContext.request.contextPath}/menu"><img src="${pageContext.request.contextPath}/img/logo/logo-branco.svg" alt="BarEscola" width="148" height="30"></a>
-    <button type="button" class="abrir-navegacao" aria-controls="subtopo" aria-expanded="false"><span>Menu (versão JSP)</span><svg class="seta" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="utilizador">
     <span class="nome"><c:out value="${pageContext.request.userPrincipal.name}"/></span>
     <form method="post" action="${pageContext.request.contextPath}/logout"><button class="btn-sair" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sair</span></button></form>
