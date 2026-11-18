@@ -31,7 +31,11 @@ zip -q -r "$DESTINO" data/barescola \
 
 if $estava_ligado; then
   echo ">> A voltar a ligar o WildFly..."
-  nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
+  if launchctl print "gui/$(id -u)/pt.escola.barescola.wildfly" >/dev/null 2>&1; then
+    launchctl kickstart "gui/$(id -u)/pt.escola.barescola.wildfly"   # serviço instalado (servico-wildfly.sh)
+  else
+    nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
+  fi
 fi
 
 echo

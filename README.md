@@ -310,6 +310,24 @@ No fim, a aplicação abre sozinha em <http://localhost:8080/barescola>.
 | WildFly EE 10 | `~/Developer/wildfly` |
 | Log do servidor | `~/Developer/logs/wildfly.log` |
 
+### Arranque automático (serviço do macOS)
+
+Para o WildFly ligar sozinho sempre que se inicia sessão no Mac (e voltar a arrancar se falhar):
+
+```bash
+bash scripts/servico-wildfly.sh instalar
+```
+
+| Comando | O que faz |
+|---|---|
+| `bash scripts/servico-wildfly.sh estado` | Mostra se o serviço e a aplicação estão a funcionar |
+| `bash scripts/servico-wildfly.sh reiniciar` | Reinicia o WildFly |
+| `bash scripts/servico-wildfly.sh parar` / `iniciar` | Desliga / volta a ligar |
+| `bash scripts/servico-wildfly.sh logs` | Log do servidor em tempo real |
+| `bash scripts/servico-wildfly.sh remover` | Deixa de arrancar sozinho |
+
+O serviço é um *LaunchAgent* (`~/Library/LaunchAgents/pt.escola.barescola.wildfly.plist`), a forma padrão do macOS para serviços de utilizador.
+
 ### Instalação manual
 
 0. **Entrar na pasta do projeto** (todos os comandos seguintes correm dentro dela)

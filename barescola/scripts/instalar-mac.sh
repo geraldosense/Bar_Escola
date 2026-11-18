@@ -133,7 +133,11 @@ verde "Gerado: $PROJETO/target/barescola.war"
 
 # -----------------------------------------------------------------------------
 azul "7/7  Arrancar o WildFly e fazer o deploy"
-nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
+if launchctl print "gui/$(id -u)/pt.escola.barescola.wildfly" >/dev/null 2>&1; then
+  launchctl kickstart "gui/$(id -u)/pt.escola.barescola.wildfly"   # serviço instalado (servico-wildfly.sh)
+else
+  nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
+fi
 echo "WildFly a arrancar (log: $LOGS/wildfly.log)..."
 for _ in $(seq 1 90); do
   curl -s -o /dev/null http://localhost:8080 && break

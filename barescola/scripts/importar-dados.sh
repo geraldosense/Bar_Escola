@@ -33,7 +33,11 @@ echo ">> A importar $ZIP"
 unzip -q -o "$ZIP" -d "$ST"
 
 echo ">> A ligar o WildFly..."
-nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
+if launchctl print "gui/$(id -u)/pt.escola.barescola.wildfly" >/dev/null 2>&1; then
+  launchctl kickstart "gui/$(id -u)/pt.escola.barescola.wildfly"   # serviço instalado (servico-wildfly.sh)
+else
+  nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
+fi
 for _ in $(seq 1 90); do
   curl -s http://localhost:8080/barescola/api/estado | grep -q '"OK"' && break
   sleep 2
