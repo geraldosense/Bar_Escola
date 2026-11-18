@@ -39,14 +39,14 @@ else
   nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml > "$LOGS/wildfly.log" 2>&1 &
 fi
 for _ in $(seq 1 90); do
-  curl -s http://localhost:8080/barescola/api/estado | grep -q '"OK"' && break
+  curl -s http://localhost:8080/api/estado | grep -q '"OK"' && break
   sleep 2
 done
 
-if curl -s http://localhost:8080/barescola/api/estado | grep -q '"OK"'; then
+if curl -s http://localhost:8080/api/estado | grep -q '"OK"'; then
   echo
-  echo "Importação concluída. Dados iguais aos do Mac de origem: http://localhost:8080/barescola"
-  open "http://localhost:8080/barescola" 2>/dev/null || true
+  echo "Importação concluída. Dados iguais aos do Mac de origem: http://localhost:8080"
+  open "http://localhost:8080" 2>/dev/null || true
 else
   echo "O WildFly arrancou mas a aplicação não respondeu. Veja: tail -50 $LOGS/wildfly.log"
   echo "Se não houver barescola.war em $ST/deployments, corra: bash scripts/redeploy.sh"

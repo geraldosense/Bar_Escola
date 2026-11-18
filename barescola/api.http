@@ -1,7 +1,7 @@
 ### BarEscola – pedidos para a extensão "REST Client" do VS Code
 ### Clique em "Send Request" por cima de cada pedido. Os cookies de sessão são guardados.
 
-@base = http://localhost:8080/barescola
+@base = http://localhost:8080
 
 ### Estado (público – etapa 1)
 GET {{base}}/api/estado

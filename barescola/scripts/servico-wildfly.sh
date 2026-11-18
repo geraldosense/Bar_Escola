@@ -4,7 +4,7 @@
 # -----------------------------------------------------------------------------
 #  O WildFly passa a arrancar sozinho quando inicia sessão no Mac e volta a
 #  arrancar se terminar com erro. A aplicação fica sempre em
-#  http://localhost:8080/barescola
+#  http://localhost:8080
 #
 #  Uso:  bash scripts/servico-wildfly.sh <comando>
 #
@@ -24,7 +24,7 @@ DOMINIO="gui/$(id -u)"
 WILDFLY_HOME="${WILDFLY_HOME:-$HOME/Developer/wildfly}"
 JAVA_HOME="${JAVA_HOME:-$HOME/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home}"
 LOG="$HOME/Developer/logs/wildfly.log"
-URL_ESTADO="http://localhost:8080/barescola/api/estado"
+URL_ESTADO="http://localhost:8080/api/estado"
 
 verde()   { printf "\033[32m%s\033[0m\n" "$*"; }
 amarelo() { printf "\033[33m%s\033[0m\n" "$*"; }
@@ -37,7 +37,7 @@ porta_ocupada() { curl -s -o /dev/null -m 2 http://localhost:8080; }
 esperar_app() {
   printf "A aguardar a aplicação"
   for _ in $(seq 1 60); do
-    if app_ok; then echo; verde "Aplicação disponível em http://localhost:8080/barescola"; return 0; fi
+    if app_ok; then echo; verde "Aplicação disponível em http://localhost:8080"; return 0; fi
     printf "."; sleep 2
   done
   echo; amarelo "O servidor está a arrancar mas a aplicação ainda não respondeu. Veja: bash scripts/servico-wildfly.sh logs"
@@ -118,7 +118,7 @@ estado() {
   else
     amarelo "Serviço desligado"
   fi
-  if app_ok; then verde "Aplicação OK: http://localhost:8080/barescola"; else amarelo "A aplicação não responde em $URL_ESTADO"; fi
+  if app_ok; then verde "Aplicação OK: http://localhost:8080"; else amarelo "A aplicação não responde em $URL_ESTADO"; fi
 }
 
 iniciar() {

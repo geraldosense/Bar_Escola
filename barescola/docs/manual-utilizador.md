@@ -1,6 +1,6 @@
 # Manual de utilizador – BarEscola
 
-Endereço: **http://localhost:8080/barescola** (no Demo Day, o IP do portátil, ex.: `http://192.168.1.20:8080/barescola`).
+Endereço: **http://localhost:8080** (no Demo Day, o IP do portátil, ex.: `http://192.168.1.20:8080/barescola`).
 
 Ao entrar, cada pessoa é enviada para o seu ecrã conforme o papel.
 

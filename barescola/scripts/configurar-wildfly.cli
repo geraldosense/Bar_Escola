@@ -10,4 +10,10 @@ if (outcome != success) of /subsystem=datasources/data-source=BarEscolaDS:read-r
     data-source add --name=BarEscolaDS --jndi-name=java:jboss/datasources/BarEscolaDS --driver-name=h2 --connection-url="jdbc:h2:file:${jboss.server.data.dir}/barescola/barescola;DB_CLOSE_ON_EXIT=FALSE" --user-name=sa --password=sa
 end-if
 
+
+# O BarEscola abre na raiz (http://localhost:8080/): retirar a página de boas-vindas do WildFly
+if (outcome == success) of /subsystem=undertow/server=default-server/host=default-host/location=\/:read-resource
+    /subsystem=undertow/server=default-server/host=default-host/location=\/:remove
+end-if
+
 stop-embedded-server

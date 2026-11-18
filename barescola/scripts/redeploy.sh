@@ -10,7 +10,7 @@ rm -f "$DEPLOY"/barescola.war.*
 cp target/barescola.war "$DEPLOY/"
 echo "A fazer o deploy..."
 for _ in $(seq 1 60); do
-  [[ -f "$DEPLOY/barescola.war.deployed" ]] && { echo "Deploy concluído: http://localhost:8080/barescola"; exit 0; }
+  [[ -f "$DEPLOY/barescola.war.deployed" ]] && { echo "Deploy concluído: http://localhost:8080"; exit 0; }
   [[ -f "$DEPLOY/barescola.war.failed" ]] && { cat "$DEPLOY/barescola.war.failed"; exit 1; }
   sleep 2
 done

@@ -1,6 +1,6 @@
 # Créditos das fotografias
 
-Fotografias do [Wikimedia Commons](https://commons.wikimedia.org), usadas segundo as licenças indicadas. Também disponível na aplicação em `/barescola/creditos.html`.
+Fotografias do [Wikimedia Commons](https://commons.wikimedia.org), usadas segundo as licenças indicadas. Também disponível na aplicação em `/creditos.html`.
 
 | Produto | Ficheiro | Autor | Licença |
 |---|---|---|---|

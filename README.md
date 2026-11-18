@@ -280,7 +280,7 @@ Todos os erros seguem o mesmo formato:
 
 | Serviço | Operação | WSDL |
 |---|---|---|
-| `CartaoWS` | `saldo(numeroCartao)` → número, nome, turma, saldo · *fault* `CartaoInvalido` | `http://localhost:8080/barescola/CartaoWS?wsdl` |
+| `CartaoWS` | `saldo(numeroCartao)` → número, nome, turma, saldo · *fault* `CartaoInvalido` | `http://localhost:8080/CartaoWS?wsdl` |
 
 ## 12. Como executar
 
@@ -301,7 +301,7 @@ cd barescola
 bash scripts/instalar-mac.sh
 ```
 
-No fim, a aplicação abre sozinha em <http://localhost:8080/barescola>.
+No fim, a aplicação abre sozinha em <http://localhost:8080>.
 
 | Componente | Local de instalação |
 |---|---|
@@ -328,6 +328,13 @@ bash scripts/servico-wildfly.sh instalar
 
 O serviço é um *LaunchAgent* (`~/Library/LaunchAgents/pt.escola.barescola.wildfly.plist`), a forma padrão do macOS para serviços de utilizador.
 
+### Publicar alterações
+
+| Situação | Comando |
+|---|---|
+| Alterei código ou páginas | `bash scripts/redeploy.sh` |
+| Alterei a configuração do servidor (ou primeira vez com a aplicação na raiz `/`) | `bash scripts/atualizar-servidor.sh` |
+
 ### Instalação manual
 
 0. **Entrar na pasta do projeto** (todos os comandos seguintes correm dentro dela)
@@ -352,7 +359,7 @@ O serviço é um *LaunchAgent* (`~/Library/LaunchAgents/pt.escola.barescola.wild
    ```bash
    mvn clean package wildfly:deploy
    ```
-5. **Abrir** <http://localhost:8080/barescola>
+5. **Abrir** <http://localhost:8080>
 
 As tabelas e os dados de exemplo (produtos, alunos e intervalos) são criados automaticamente no primeiro arranque.
 

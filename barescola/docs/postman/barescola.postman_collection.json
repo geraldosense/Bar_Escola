@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "8cd5600f-885f-4036-927b-3d87b7544c95",
     "name": "BarEscola API",
-    "description": "Coleção da API REST do BarEscola (etapa 6). Execute as pastas por ordem com o Collection Runner.\n\nVariável `base` = http://localhost:8080/barescola",
+    "description": "Coleção da API REST do BarEscola (etapa 6). Execute as pastas por ordem com o Collection Runner.\n\nVariável `base` = http://localhost:8080",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "base",
-      "value": "http://localhost:8080/barescola"
+      "value": "http://localhost:8080"
     },
     {
       "key": "produtoId",

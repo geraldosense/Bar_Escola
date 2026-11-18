@@ -3,8 +3,8 @@
  * Chamadas à API, formatação, avisos (toasts), cabeçalho e WebSockets.
  */
 
-/** Context root da aplicação, ex.: "/barescola". */
-export const BASE = '/' + location.pathname.split('/')[1];
+/** Context root da aplicação, calculado a partir do sítio deste ficheiro ("" na raiz, "/barescola" noutro caso). */
+export const BASE = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
 const euro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
 

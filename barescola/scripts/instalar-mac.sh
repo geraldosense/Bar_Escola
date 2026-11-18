@@ -159,13 +159,13 @@ if [[ -f "$DEPLOY/barescola.war.failed" ]]; then
   erro "O deploy falhou. Veja o log em $LOGS/wildfly.log e envie o erro."
 fi
 
-ESTADO="$(curl -s http://localhost:8080/barescola/api/estado || true)"
+ESTADO="$(curl -s http://localhost:8080/api/estado || true)"
 echo
-echo "GET /barescola/api/estado → $ESTADO"
+echo "GET /api/estado → $ESTADO"
 echo
 verde "============================================================"
 verde " Tudo instalado e a correr!"
-verde "   Aplicação:   http://localhost:8080/barescola"
+verde "   Aplicação:   http://localhost:8080"
 verde "   Consola WF:  http://localhost:9990"
 verde "   Log:         $LOGS/wildfly.log"
 verde ""
@@ -173,4 +173,4 @@ verde " Abra um NOVO Terminal (para carregar as variáveis) e use:"
 verde "   java -version · mvn -v · \$WILDFLY_HOME"
 verde " Parar o WildFly:  \$WILDFLY_HOME/bin/jboss-cli.sh --connect command=:shutdown"
 verde "============================================================"
-open "http://localhost:8080/barescola" 2>/dev/null || true
+open "http://localhost:8080" 2>/dev/null || true

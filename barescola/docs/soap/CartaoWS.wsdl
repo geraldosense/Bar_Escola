@@ -2,7 +2,7 @@
 <!--
   WSDL do serviço CartaoWS (etapa 9) – document/literal wrapped.
   A versão oficial é gerada pelo WildFly; para a atualizar depois do deploy:
-    curl "http://localhost:8080/barescola/CartaoWS?wsdl" -o docs/soap/CartaoWS.wsdl
+    curl "http://localhost:8080/CartaoWS?wsdl" -o docs/soap/CartaoWS.wsdl
 -->
 <definitions name="CartaoWS"
              targetNamespace="http://soap.barescola.escola.pt/"
@@ -76,7 +76,7 @@
 
   <service name="CartaoWS">
     <port name="CartaoPort" binding="tns:CartaoWSServiceSoapBinding">
-      <soap:address location="http://localhost:8080/barescola/CartaoWS"/>
+      <soap:address location="http://localhost:8080/CartaoWS"/>
     </port>
   </service>
 </definitions>

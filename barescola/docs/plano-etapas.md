@@ -6,9 +6,9 @@ commits da sua parte (e saiba explicá-la na defesa oral).
 
 | Etapa | Tag | Ficheiros principais | "Pronto quando" (verificação) |
 |---|---|---|---|
-| 1 · Jakarta EE | `etapa-1` | `pom.xml`, `.vscode/`, `config/JaxRsConfig`, `rest/EstadoResource`, `dto/EstadoAppDTO`, `docs/diagramas/arquitetura.md`, `WEB-INF/jboss-web.xml`, `beans.xml` | `GET /barescola/api/estado` responde no browser |
+| 1 · Jakarta EE | `etapa-1` | `pom.xml`, `.vscode/`, `config/JaxRsConfig`, `rest/EstadoResource`, `dto/EstadoAppDTO`, `docs/diagramas/arquitetura.md`, `WEB-INF/jboss-web.xml`, `beans.xml` | `GET /api/estado` responde no browser |
 | 2 · HTML/CSS/JS | `etapa-2` | `css/app.css`, `prototipo/menu-estatico.html`, `js/prototipo.js` | Juntar/remover produtos atualiza o total |
-| 3 · Servlets/JSP | `etapa-3` | `web/MenuServlet`, `web/CarrinhoServlet`, `web/EncomendaServlet`, `web/Carrinho`, `WEB-INF/jsp/menu.jsp` | Encomenda criada a partir do carrinho da sessão (`/barescola/menu`) |
+| 3 · Servlets/JSP | `etapa-3` | `web/MenuServlet`, `web/CarrinhoServlet`, `web/EncomendaServlet`, `web/Carrinho`, `WEB-INF/jsp/menu.jsp` | Encomenda criada a partir do carrinho da sessão (`/menu`) |
 | 4 · JPA | `etapa-4` | `model/*`, `META-INF/persistence.xml`, `config/DadosIniciais`, `service/VendasService`, `scripts/configurar-wildfly.cli` | Dados na BD; `GET /api/vendas?data=…` |
 | 5 · EJB | `etapa-5` | `service/EncomendaService` (RN1–RN4), `service/exception/*`, `timer/FechoDiaTimer` (RN5) | Sem saldo ou sem stock: nada fica alterado |
 | 6 · JAX-RS | `etapa-6` | `rest/*`, `rest/mapper/*`, `dto/*`, `aluno/menu.html`, `js/common.js`, `js/menu.js`, `docs/postman/` | Menu com dados reais; coleção Postman completa |

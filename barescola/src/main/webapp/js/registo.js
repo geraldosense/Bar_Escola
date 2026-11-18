@@ -71,7 +71,7 @@ $('form-registo').addEventListener('submit', async (ev) => {
   botao.disabled = true;
   botao.textContent = 'A enviar pedido...';
   try {
-    const resposta = await fetch('/barescola/api/registo', {
+    const resposta = await fetch('/api/registo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
@@ -88,7 +88,7 @@ $('form-registo').addEventListener('submit', async (ev) => {
       return;
     }
     $('msg-sucesso').textContent = `O pedido de conta para ${corpo.email} está à espera de aprovação da direção.`;
-    $('link-entrar').href = `/barescola/login.html?email=${encodeURIComponent(corpo.email)}`;
+    $('link-entrar').href = `/login.html?email=${encodeURIComponent(corpo.email)}`;
     $('passo-formulario').hidden = true;
     $('passo-sucesso').hidden = false;
     form.reset();
