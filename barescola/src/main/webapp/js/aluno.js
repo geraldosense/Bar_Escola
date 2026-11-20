@@ -597,7 +597,7 @@ async function pagar() {
           </div>
         </div>
         <p>Diz o número ${enc.id} ao balcão. No cartão ficaram ${euros(state.saldo)}.</p>
-        <a href="#encomendas" class="btn btn-azul" data-fechar-pedido>Ver as minhas senhas</a>
+        <a href="senhas.html" class="btn btn-azul">Ver as minhas senhas</a>
       </div>`;
     renderContador();
     aviso(`Pago. A tua senha é a ${enc.id}.`);
@@ -639,29 +639,6 @@ function renderSenhasTopo() {
 
 function renderEncomendas() {
   renderSenhasTopo();
-  const el = $('#listaEncomendas');
-  if (!state.encomendas.length) {
-    el.innerHTML = '<p class="senhas-vazio">Ainda não tens senhas. Quando pagares um pedido, o número aparece aqui e no ecrã do balcão.</p>';
-    return;
-  }
-  el.innerHTML = state.encomendas.map((e) => {
-    const st = ESTADOS[e.estado] ?? { cls: '', txt: e.estado };
-    return `
-      <article class="senha ${st.cls} ${e.id === state.destacar ? 'acabou' : ''}" id="senha-${e.id}">
-        <div class="senha-canhoto">
-          <small>Senha</small>
-          <span class="senha-codigo">${e.id}</span>
-          <small>${esc(e.intervalo)}, ${hora(e.horaIntervalo)}</small>
-        </div>
-        <div class="senha-info">
-          <span class="senha-estado ${st.cls}">${st.txt}</span>
-          <ul>${e.linhas.map((l) => `<li>${l.quantidade} × ${esc(l.produto)}</li>`).join('')}</ul>
-          ${e.entregaAutomatica ? '<p class="nota">Fechada automaticamente no fim do dia.</p>' : ''}
-          <div class="senha-pe"><span>${e.dataHora ? `Pedida às ${horaDe(e.dataHora)}` : ''}</span><strong>${euros(e.total)}</strong></div>
-          ${e.podeCancelar ? `<div class="senha-acoes"><button type="button" class="btn-cancelar" data-cancelar="${e.id}">Cancelar e devolver saldo</button></div>` : ''}
-        </div>
-      </article>`;
-  }).join('');
 }
 
 async function carregarEncomendas() {
@@ -847,15 +824,12 @@ async function iniciar() {
     renderPedido();
     tique();
     await carregarEncomendas();
-    if (location.hash === '#encomendas') $('#encomendas').scrollIntoView();
+    if (location.hash === '#pedido') { history.replaceState(null, '', location.pathname); abrirPedido(); }
   } catch (err) {
     console.error(err);
     $('#grid').innerHTML = '<p>Não foi possível carregar o menu. Recarrega a página; se continuar, avisa o bar.</p>';
   }
-  ligarWebSocket('/ws/aluno', aoReceberAviso, (ligado) => {
-    $('#ligacao').textContent = ligado ? 'Avisos ligados' : 'Sem ligação, a tentar de novo';
-    $('#ligacao').classList.toggle('ativa', ligado);
-  });
+  ligarWebSocket('/ws/aluno', aoReceberAviso);
 }
 
 iniciar();

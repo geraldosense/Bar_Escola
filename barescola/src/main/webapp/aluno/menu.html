@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f3fbf">
-  <title>Menu e encomendas | BarEscola</title>
+  <title>Menu do dia | BarEscola</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=2">
-  <script type="module" src="../js/aluno.js?v=4"></script>
+  <link rel="stylesheet" href="../css/escolar.css?v=4">
+  <script type="module" src="../js/aluno.js?v=5"></script>
 </head>
 <body>
   <a class="saltar" href="#menu">Saltar para o menu</a>
@@ -20,7 +20,7 @@
       <a href="#inicio" class="marca" title="Voltar ao início"><img src="../img/logo/logo.svg" alt="BarEscola" width="162" height="30"></a>
 
       <div class="topo-acoes">
-        <a class="btn-topo" id="senhasBtn" href="#encomendas" aria-label="As minhas senhas" title="As minhas senhas">
+        <a class="btn-topo" id="senhasBtn" href="senhas.html" aria-label="As minhas senhas" title="As minhas senhas">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V9a2.5 2.5 0 0 0 0 5v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v1.5M14.5 10.5v2M14.5 16v1.5"/><path d="M7.5 10h4M7.5 13h3"/></svg>
           <span class="bolha" id="senhasCount" hidden>0</span>
         </a>
@@ -122,17 +122,6 @@
           </div>
           <p class="creditos-fotos">Fotografias do Wikimedia Commons, com licenças livres. <a href="../creditos.html">Ver créditos</a>.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- Encomendas -->
-    <section class="encomendas" id="encomendas" aria-labelledby="encTitulo">
-      <div class="wrap">
-        <div class="sec-topo">
-          <h2 id="encTitulo">As tuas senhas</h2>
-          <p>Diz o número ao balcão para levantar o pedido. <span class="ligacao" id="ligacao">A ligar…</span></p>
-        </div>
-        <div id="listaEncomendas" class="senhas"><p class="senhas-vazio">A carregar…</p></div>
       </div>
     </section>
 

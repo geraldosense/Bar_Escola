@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f3fbf">
+  <title>As tuas senhas | BarEscola</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/escolar.css?v=4">
+  <script type="module" src="../js/senhas.js?v=1"></script>
+</head>
+<body>
+  <a class="saltar" href="#senhas">Saltar para as senhas</a>
+
+  <header class="topo">
+    <div class="wrap topo-in">
+      <a href="menu.html" class="marca" title="Voltar ao menu"><img src="../img/logo/logo.svg" alt="BarEscola" width="162" height="30"></a>
+
+      <div class="topo-acoes">
+        <a class="btn-topo" id="senhasBtn" href="senhas.html" aria-current="page" aria-label="As minhas senhas" title="As minhas senhas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V9a2.5 2.5 0 0 0 0 5v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v1.5M14.5 10.5v2M14.5 16v1.5"/><path d="M7.5 10h4M7.5 13h3"/></svg>
+          <span class="bolha" id="senhasCount" hidden>0</span>
+        </a>
+        <a class="btn-topo btn-pedido" id="cartBtn" href="menu.html#pedido" aria-label="Abrir o pedido" title="O teu pedido">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17.5" cy="19.5" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.1"/></svg>
+          <span class="bolha contador" id="cartCount" data-zero="true">0</span>
+        </a>
+        <details class="utilizador">
+          <summary data-avatar aria-label="Conta"></summary>
+          <div class="utilizador-menu">
+            <p><strong data-utilizador-nome></strong><span id="utilizadorEmail"></span></p>
+            <form method="post" action="../logout"><button type="submit">Sair</button></form>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-senhas" aria-labelledby="titulo">
+      <div class="wrap">
+        <a class="voltar" href="menu.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          Voltar ao menu
+        </a>
+        <div class="hs-in">
+          <div>
+            <h1 id="titulo">As tuas senhas</h1>
+            <p class="hs-sub">Diz o número ao balcão quando a senha estiver pronta. Esta página atualiza-se sozinha.</p>
+          </div>
+          <dl class="hs-numeros" id="resumo" aria-live="polite">
+            <div><dt>Por levantar</dt><dd id="nAtivas">–</dd></div>
+            <div class="destaque"><dt>Prontas agora</dt><dd id="nProntas">–</dd></div>
+            <div><dt>Gasto hoje</dt><dd id="gastoHoje">–</dd></div>
+          </dl>
+        </div>
+        <p class="ligacao" id="ligacao">A ligar aos avisos…</p>
+      </div>
+    </section>
+
+    <section class="wrap area-senhas" id="senhas" aria-label="Senhas">
+      <div class="separadores" role="tablist" aria-label="Que senhas mostrar">
+        <button type="button" role="tab" id="tabAtivas" aria-selected="true" aria-controls="painelAtivas">Por levantar <span id="cAtivas"></span></button>
+        <button type="button" role="tab" id="tabHistorico" aria-selected="false" aria-controls="painelHistorico">Anteriores <span id="cHistorico"></span></button>
+      </div>
+
+      <div id="painelAtivas" role="tabpanel" aria-labelledby="tabAtivas">
+        <div class="senhas senhas-grandes" id="listaAtivas"><div class="esqueleto" aria-hidden="true"></div></div>
+      </div>
+      <div id="painelHistorico" role="tabpanel" aria-labelledby="tabHistorico" hidden>
+        <div class="senhas" id="listaHistorico"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap rodape-in">
+      <p>BarEscola <span id="ano"></span></p>
+      <p>Podes cancelar enquanto a senha estiver paga; o valor volta logo para o cartão.</p>
+    </div>
+  </footer>
+
+  <div class="aviso" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -645,3 +645,61 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
 .btn-topo .contador { background: var(--senha); color: var(--tinta); }
 .btn-pedido.mexeu .contador { animation: pulo .4s ease; }
 .marca { margin-right: auto; }
+
+/* =========================================================
+   Página das senhas
+   ========================================================= */
+.btn-topo[aria-current="page"] { border-color: var(--azul); background: var(--azul-claro); color: var(--azul); }
+
+.hero-senhas { padding: 1.5rem 0 2.25rem; }
+.voltar {
+  display: inline-flex; align-items: center; gap: .35rem; color: #c9d2f6; text-decoration: none;
+  font-size: .925rem; font-weight: 500; margin-bottom: 1.25rem;
+}
+.voltar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.voltar:hover { color: #fff; }
+.hs-in { display: grid; gap: 1.5rem; align-items: end; }
+@media (min-width: 860px) { .hs-in { grid-template-columns: 1fr auto; gap: 3rem; } }
+.hero-senhas h1 {
+  font-size: clamp(3rem, 9vw, 5.5rem); line-height: .9; font-weight: 800; font-stretch: 62%; letter-spacing: -.03em;
+}
+.hs-sub { margin-top: .75rem; color: #e6eafc; font-size: 1.05rem; max-width: 44ch; }
+.hs-numeros { display: flex; gap: .75rem; margin: 0; flex-wrap: wrap; }
+.hs-numeros div {
+  min-width: 128px; padding: .8rem 1rem; border-radius: var(--r);
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18);
+}
+.hs-numeros dt { font-size: .82rem; color: #c9d2f6; }
+.hs-numeros dd { margin: .15rem 0 0; font-size: 2.2rem; line-height: 1; font-weight: 800; font-stretch: 65%; font-variant-numeric: tabular-nums; }
+.hs-numeros .destaque.ativo { background: var(--senha); border-color: var(--senha); color: var(--tinta); }
+.hs-numeros .destaque.ativo dt { color: rgba(15, 26, 61, .75); }
+.hero-senhas .ligacao { margin-top: 1.5rem; color: #c9d2f6; }
+.hero-senhas .ligacao.ativa::before { background: #5be08a; }
+
+.area-senhas { padding: 2rem 0 4rem; }
+.separadores { display: flex; gap: 1.75rem; border-bottom: 1px solid var(--linha); margin-bottom: 1.5rem; }
+.separadores button {
+  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+  padding: .6rem 0; font-weight: 600; font-size: 1.02rem; color: var(--tinta-2); cursor: pointer;
+}
+.separadores button span { color: var(--tinta-3); font-weight: 500; }
+.separadores button:hover { color: var(--tinta); }
+.separadores button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--azul); }
+
+.senhas-grandes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.senhas-grandes .senha { grid-template-columns: 132px 1fr; }
+.senhas-grandes .senha-codigo { font-size: 3.2rem; }
+.senha-canhoto small { line-height: 1.3; }
+.senha-info ul li { display: flex; justify-content: space-between; gap: 1rem; padding: .1rem 0; }
+.senha-info ul li span:last-child { color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+
+.etapas { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0; margin: .35rem 0 .5rem; }
+.etapas li { font-size: .75rem; color: var(--tinta-3); padding-top: .4rem; border-top: 4px solid var(--linha); }
+.etapas li.feito { color: var(--tinta); border-top-color: var(--azul); }
+.etapas li.atual { font-weight: 700; }
+.senha.pronta .etapas li.atual { border-top-color: var(--senha); }
+@media (max-width: 479px) {
+  .senhas-grandes .senha { grid-template-columns: 96px 1fr; }
+  .senhas-grandes .senha-codigo { font-size: 2.4rem; }
+  .etapas li { font-size: .68rem; }
+}
