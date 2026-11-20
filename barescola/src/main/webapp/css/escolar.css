@@ -747,3 +747,23 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
   .entrega::before { width: 200px; height: 200px; bottom: 16px; }
   .entrega::after { width: 100px; height: 11px; bottom: 40px; }
 }
+
+/* Saco ainda maior */
+.entrega { width: 504px; height: 432px; max-width: 100%; }
+.entrega img { width: 504px; height: 432px; max-width: 100%; height: auto; }
+.entrega::before { width: 386px; height: 386px; bottom: 31px; }
+.entrega::after { width: 193px; height: 20px; bottom: 77px; filter: blur(7px); }
+@media (min-width: 920px) { .entrega { margin: -1.5rem auto 0; } }
+@media (max-width: 919px) {
+  .entrega { width: 310px; height: 266px; }
+  .entrega img { width: 310px; height: 266px; }
+  .entrega::before { width: 238px; height: 238px; bottom: 19px; }
+  .entrega::after { width: 119px; height: 13px; bottom: 47px; }
+}
+/* encolhe com a coluna em ecrãs mais estreitos, mantendo a sombra no sítio */
+.hero-lado { min-width: 0; width: 100%; }
+.entrega { width: min(504px, 100%); height: auto; aspect-ratio: 504 / 432; }
+.entrega img { width: 100%; height: 100%; }
+.entrega::before { width: 76.6%; height: auto; aspect-ratio: 1; bottom: 7.2%; }
+.entrega::after { width: 38.3%; height: 4.6%; bottom: 17.8%; }
+@media (max-width: 919px) { .entrega { width: min(310px, 100%); height: auto; } .entrega img { width: 100%; height: 100%; } }
