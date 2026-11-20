@@ -1,7 +1,8 @@
 package pt.escola.barescola.config;
 
 import java.math.BigDecimal;
-import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Logger;
 
 import jakarta.annotation.PostConstruct;
@@ -30,9 +31,36 @@ public class DadosIniciais {
     @PostConstruct
     void carregar() {
         Long categorias = em.createQuery("SELECT COUNT(c) FROM Categoria c", Long.class).getSingleResult();
-        if (categorias > 0) {
-            return;
+        if (categorias == 0) {
+            carregarExemplos();
         }
+        acertarIntervalos();
+    }
+
+    /**
+     * Põe os intervalos da BD iguais a {@link HorarioEscolar} sempre que a aplicação arranca.
+     * Os que já existem são acertados (pelo nome atual ou antigo), os que faltam são criados e
+     * os que sobram ficam inativos – não se apagam porque podem ter encomendas antigas.
+     */
+    private void acertarIntervalos() {
+        List<Intervalo> existentes = new ArrayList<>(
+                em.createNamedQuery(Intervalo.TODOS_COM_INATIVOS, Intervalo.class).getResultList());
+        for (HorarioEscolar.Pausa pausa : HorarioEscolar.INTERVALOS) {
+            Intervalo atual = existentes.stream()
+                    .filter(i -> pausa.nomes().contains(i.getNome()))
+                    .findFirst().orElse(null);
+            if (atual == null) {
+                em.persist(new Intervalo(pausa.nome(), pausa.inicio(), pausa.fim()));
+            } else {
+                atual.acertar(pausa.nome(), pausa.inicio(), pausa.fim());
+                existentes.remove(atual);
+            }
+        }
+        existentes.forEach(Intervalo::desativar);
+        LOG.info("Horário dos intervalos acertado (" + HorarioEscolar.INTERVALOS.size() + " intervalos).");
+    }
+
+    private void carregarExemplos() {
         LOG.info("BD vazia: a carregar dados de exemplo do BarEscola...");
 
         Categoria bebidas = categoria("Bebidas");
@@ -58,11 +86,6 @@ public class DadosIniciais {
         em.persist(new Aluno(1002, "Bruno Costa", "11B", "aluno2@barescola.pt", new BigDecimal("2.00")));
         em.persist(new Aluno(1003, "Carla Mendes", "12C", "aluno3@barescola.pt", new BigDecimal("8.50")));
 
-        em.persist(new Intervalo("Intervalo da manhã", LocalTime.of(10, 5)));
-        em.persist(new Intervalo("2.º intervalo", LocalTime.of(11, 50)));
-        em.persist(new Intervalo("Almoço", LocalTime.of(13, 20)));
-        em.persist(new Intervalo("Intervalo da tarde", LocalTime.of(15, 5)));
-        em.persist(new Intervalo("Último intervalo", LocalTime.of(16, 50)));
 
         LOG.info("Dados de exemplo carregados.");
     }

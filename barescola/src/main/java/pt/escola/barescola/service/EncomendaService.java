@@ -92,7 +92,7 @@ public class EncomendaService {
 
         Aluno aluno = alunoAutenticado(LockModeType.PESSIMISTIC_WRITE);
         Intervalo intervalo = em.find(Intervalo.class, pedido.intervaloId());
-        if (intervalo == null) {
+        if (intervalo == null || !intervalo.isAtivo()) {
             throw new NaoEncontradoException("Intervalo", pedido.intervaloId());
         }
 

@@ -10,9 +10,8 @@ import {
 /* =======================================================
    1. CONFIGURAÇÃO
    ======================================================= */
-const HORARIO = { abre: '08:30', fecha: '17:30', dias: [1, 2, 3, 4, 5] }; // segunda a sexta
+const HORARIO = { abre: '08:30', fecha: '17:30', dias: [1, 2, 3, 4, 5] }; // segunda a sexta; a saída é às 17:30 e o bar fecha à mesma hora
 const FECHO_ANTES = 15;            // minutos (RN3): igual ao servidor
-const duracaoIntervalo = (iv) => (/almo/i.test(iv.nome) ? 60 : 15);
 const MAX_POR_PRODUTO = 20;
 
 /* =======================================================
@@ -84,7 +83,8 @@ const mostrarErro = (e) => aviso(e.message + (e.detalhes?.length ? ` (${e.detalh
 /* Intervalos do servidor → { id, nome, inicio, fim, fecho, aberto } */
 const intervalos = () => state.intervalos.map((i) => {
   const inicio = hora(i.horaInicio);
-  return { id: i.id, nome: i.nome, inicio, fim: hhmm(minutos(inicio) + duracaoIntervalo(i)), fecho: hora(i.horaFechoEncomendas), aberto: i.aberto };
+  const fim = i.horaFim ? hora(i.horaFim) : hhmm(minutos(inicio) + 15);
+  return { id: i.id, nome: i.nome, inicio, fim, fecho: hora(i.horaFechoEncomendas), aberto: i.aberto };
 });
 
 /* =======================================================
@@ -224,8 +224,8 @@ function renderHero(agora = new Date(), fase = faseAtual(agora)) {
     rot.textContent = `${fase.iv.nome} a decorrer`;
     sub.textContent = `Acaba às ${fase.iv.fim}. Se já tens senha, levanta-a no balcão.`;
   } else if (fase.tipo === 'fim') {
-    rot.textContent = 'Até o bar fechar';
-    sub.textContent = `Já não há mais intervalos hoje. O bar fecha às ${HORARIO.fecha}.`;
+    rot.textContent = 'Até à saída';
+    sub.textContent = `Já não há mais intervalos hoje. A saída é às ${HORARIO.fecha} e o bar fecha à mesma hora.`;
   } else if (fase.tipo === 'antes') {
     rot.textContent = 'Até o bar abrir';
     sub.textContent = `Abre às ${HORARIO.abre}. O primeiro intervalo é às ${ivs[0]?.inicio ?? '--:--'}; já podes deixar a encomenda feita.`;
@@ -247,9 +247,9 @@ function renderHero(agora = new Date(), fase = faseAtual(agora)) {
     <div class="regua-linha"></div><div class="regua-feito"></div>
     <div class="regua-ponta regua-ini"><span class="regua-hora">${HORARIO.abre}</span><span class="regua-tique"></span><span class="regua-nome">Abre</span></div>
     ${blocos}
-    <div class="regua-ponta regua-fim"><span class="regua-hora">${HORARIO.fecha}</span><span class="regua-tique"></span><span class="regua-nome">Fecha</span></div>
+    <div class="regua-ponta regua-fim"><span class="regua-hora">${HORARIO.fecha}</span><span class="regua-tique"></span><span class="regua-nome">Saída</span></div>
     <span class="regua-agora" hidden></span>`;
-  $('#regua').setAttribute('aria-label', `Dia do bar das ${HORARIO.abre} às ${HORARIO.fecha}. ${ivs.map((i) => `${i.nome} às ${i.inicio}`).join('; ')}.`);
+  $('#regua').setAttribute('aria-label', `Dia escolar das ${HORARIO.abre} às ${HORARIO.fecha}. ${ivs.map((i) => `${i.nome} das ${i.inicio} às ${i.fim}`).join('; ')}.`);
   renderRelogio(agora, fase);
   renderSlots(agora, fase);
 }
@@ -257,14 +257,14 @@ function renderHero(agora = new Date(), fase = faseAtual(agora)) {
 function renderSlots(agora, fase) {
   const s = segDoDia(agora), util = diaUtil(agora);
   $('#slotsLista').innerHTML = [
-    `<li class="${util && s >= seg(HORARIO.abre) ? 'passou' : ''}"><span>Abertura do bar</span><strong>${HORARIO.abre}</strong></li>`,
+    `<li class="${util && s >= seg(HORARIO.abre) ? 'passou' : ''}"><span>Abertura</span><strong>${HORARIO.abre}</strong></li>`,
     ...intervalos().map((i) => {
       const a = seg(i.inicio), b = seg(i.fim);
       const cls = !util ? '' : s >= b ? 'passou' : s >= a ? 'atual' : fase.iv && fase.iv.id === i.id ? 'proximo' : '';
       const extra = cls === 'atual' ? ' <em>agora</em>' : cls === 'proximo' ? ` <em>daqui a ${contagemFalada(dataComHora(agora, i.inicio) - agora)}</em>` : '';
-      return `<li class="${cls}"><span>${esc(i.nome)}${extra}</span><strong>${i.inicio}</strong></li>`;
+      return `<li class="${cls}"><span>${esc(i.nome)}${extra}</span><strong>${i.inicio} – ${i.fim}</strong></li>`;
     }),
-    `<li class="${util && s >= seg(HORARIO.fecha) ? 'passou' : ''}"><span>Fecho do bar</span><strong>${HORARIO.fecha}</strong></li>`,
+    `<li class="${util && s >= seg(HORARIO.fecha) ? 'passou' : ''}"><span>Saída</span><strong>${HORARIO.fecha}</strong></li>`,
   ].join('');
 }
 
@@ -274,7 +274,7 @@ function renderLevantamento() {
   const atual = sel.value;
   const abertos = intervalos().filter((i) => i.aberto);
   sel.innerHTML = abertos.length
-    ? abertos.map((i) => `<option value="${i.id}">${esc(i.nome)}, ${i.inicio} (encomendas até às ${i.fecho})</option>`).join('')
+    ? abertos.map((i) => `<option value="${i.id}">${esc(i.nome)}, ${i.inicio} – ${i.fim} (encomendas até às ${i.fecho})</option>`).join('')
     : '<option value="">Hoje já não há intervalos abertos</option>';
   if ([...sel.options].some((o) => o.value === atual)) sel.value = atual;
 }

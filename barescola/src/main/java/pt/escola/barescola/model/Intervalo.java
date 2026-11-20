@@ -17,10 +17,12 @@ import jakarta.validation.constraints.Size;
 /** Pausa entre aulas em que se levantam as encomendas. Relação 1—N com {@link Encomenda}. */
 @Entity
 @Table(name = "intervalo")
-@NamedQuery(name = Intervalo.TODOS, query = "SELECT i FROM Intervalo i ORDER BY i.horaInicio")
+@NamedQuery(name = Intervalo.TODOS, query = "SELECT i FROM Intervalo i WHERE i.ativo = true ORDER BY i.horaInicio")
+@NamedQuery(name = Intervalo.TODOS_COM_INATIVOS, query = "SELECT i FROM Intervalo i ORDER BY i.id")
 public class Intervalo {
 
     public static final String TODOS = "Intervalo.todos";
+    public static final String TODOS_COM_INATIVOS = "Intervalo.todosComInativos";
 
     /** RN3 – as encomendas fecham 15 minutos antes do início do intervalo. */
     public static final int MINUTOS_FECHO_ANTECIPADO = 15;
@@ -42,14 +44,38 @@ public class Intervalo {
     @Column(name = "hora_fecho_encomendas", nullable = false)
     private LocalTime horaFechoEncomendas;
 
+    /** Fim do intervalo (toque de entrada). */
+    @Column(name = "hora_fim")
+    private LocalTime horaFim;
+
+    /** Intervalos que deixaram de existir ficam inativos (as encomendas antigas continuam ligadas a eles). */
+    @Column(name = "ativo", columnDefinition = "BOOLEAN DEFAULT TRUE")
+    private boolean ativo = true;
+
     protected Intervalo() {
         // JPA
     }
 
+    /** Intervalo de 15 minutos. */
     public Intervalo(String nome, LocalTime horaInicio) {
+        this(nome, horaInicio, horaInicio.plusMinutes(15));
+    }
+
+    public Intervalo(String nome, LocalTime horaInicio, LocalTime horaFim) {
+        acertar(nome, horaInicio, horaFim);
+    }
+
+    /** Muda o nome e as horas (o fecho das encomendas acompanha o início – RN3) e volta a ativar. */
+    public void acertar(String nome, LocalTime horaInicio, LocalTime horaFim) {
         this.nome = nome;
         this.horaInicio = horaInicio;
+        this.horaFim = horaFim;
         this.horaFechoEncomendas = horaInicio.minusMinutes(MINUTOS_FECHO_ANTECIPADO);
+        this.ativo = true;
+    }
+
+    public void desativar() {
+        this.ativo = false;
     }
 
     /** RN3 – ainda se aceitam encomendas a esta hora? */
@@ -69,4 +95,8 @@ public class Intervalo {
     public LocalTime getHoraInicio() { return horaInicio; }
 
     public LocalTime getHoraFechoEncomendas() { return horaFechoEncomendas; }
+
+    public LocalTime getHoraFim() { return horaFim; }
+
+    public boolean isAtivo() { return ativo; }
 }
