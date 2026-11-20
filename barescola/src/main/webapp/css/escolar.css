@@ -803,3 +803,20 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
 }
 @property --p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes anel-encher { to { --p: 100%; } }
+
+/* Logótipos oficiais dos métodos de pagamento (quando os ficheiros existem em img/pagamentos/) */
+.metodo-ic { position: relative; overflow: hidden; }
+.metodo-ic .logo-oficial { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; }
+.metodo-ic.com-logo { background: #fff; border: 1px solid var(--linha); }
+.metodo-ic.com-logo svg { visibility: hidden; }
+.metodo-ic:not(.com-logo) .logo-oficial { visibility: hidden; }
+.redes { display: flex; gap: 0; align-items: center; }
+.rede-logo.com-logo { margin-right: .4rem; }
+.rede-logo { display: inline-flex; align-items: center; }
+.rede-logo .logo-oficial { height: 16px; width: auto; display: none; }
+.rede-logo.com-logo .logo-oficial { display: block; }
+.rede-logo.com-logo b { display: none; }
+.rede-logo b { font-weight: 500; }
+.rede-logo + .rede-logo b::before { content: ", "; }
+.rede-logo.com-logo + .rede-logo b::before { content: ""; }
+.campo .rede img { height: 14px; width: auto; vertical-align: -2px; }

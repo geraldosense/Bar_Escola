@@ -133,6 +133,30 @@ function foto(p) {
     ? `<img src="../img/fotos/${chave}.jpg" data-alternativas="${FOTOS[chave]}|${svg}" alt="" loading="lazy" width="400" height="225">`
     : `<img src="${svg}" alt="" loading="lazy" width="400" height="225">`;
 }
+/* Logótipos oficiais dos métodos de pagamento (img/pagamentos/): tenta .svg, depois .png;
+   se não existirem, fica o ícone desenhado por baixo. */
+document.addEventListener('error', (ev) => {
+  const img = ev.target;
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains('logo-oficial')) return;
+  if (img.dataset.alt) { const alt = img.dataset.alt; delete img.dataset.alt; img.src = alt; return; }
+  img.hidden = true;
+  img.closest('.metodo-ic, .rede-logo')?.classList.add('sem-logo');
+}, true);
+/* As imagens do HTML podem carregar (ou falhar) antes deste módulo correr: confirma o estado de cada uma */
+function verificarLogos() {
+  $$('img.logo-oficial').forEach((img) => {
+    if (!img.complete) return;
+    if (img.naturalWidth > 0) img.closest('.metodo-ic, .rede-logo')?.classList.add('com-logo');
+    else img.dispatchEvent(new Event('error'));
+  });
+}
+document.addEventListener('load', (ev) => {
+  const img = ev.target;
+  if (img instanceof HTMLImageElement && img.classList.contains('logo-oficial')) {
+    img.closest('.metodo-ic, .rede-logo')?.classList.add('com-logo');
+  }
+}, true);
+
 document.addEventListener('error', (ev) => {
   const img = ev.target;
   if (!(img instanceof HTMLImageElement) || !img.dataset.alternativas) return;
@@ -578,7 +602,10 @@ function formatarCampoPagamento(ev) {
   } else if (el.id === 'cartaoNumero') {
     const d = soDigitos(el.value).slice(0, 19);
     el.value = d.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
-    $('#cartaoRede').textContent = redeCartao(d);
+    const rede = redeCartao(d);
+    const ficheiro = { Visa: 'visa', Mastercard: 'mastercard' }[rede];
+    const comLogo = ficheiro && document.querySelector(`.rede-logo.com-logo img[src*="${ficheiro}"]`);
+    $('#cartaoRede').innerHTML = comLogo ? `<img src="${comLogo.getAttribute('src')}" alt="${rede}">` : esc(rede);
   } else if (el.id === 'cartaoValidade') {
     const d = soDigitos(el.value).slice(0, 4);
     el.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
@@ -1017,6 +1044,7 @@ async function iniciar() {
   $('#ano').textContent = new Date().getFullYear();
   $('#grid').innerHTML = Array.from({ length: 6 }, () => '<div class="esqueleto" aria-hidden="true"></div>').join('');
   ligarEventos();
+  verificarLogos();
   try {
     const [, , ints] = await Promise.all([atualizarEu(), recarregarProdutos(), api('/intervalos')]);
     state.intervalos = ints;
