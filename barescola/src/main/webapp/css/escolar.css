@@ -704,160 +704,21 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
   .etapas li { font-size: .68rem; }
 }
 
-/* ---------- Animação do saco pronto a levantar (hero, à direita) ---------- */
-.hero-lado { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.hero-lado .prato-dia { width: 100%; }
-.entrega {
-  position: relative; margin: 0 0 -.5rem; width: 224px; height: 192px;
-  display: grid; place-items: center; pointer-events: none;
-}
-/* luz suave por trás do saco, para o destacar do azul sem caixa à volta */
+/* ---------- Animação do saco pronto a levantar (hero, à direita) ----------
+   Vídeo original "Ready for Delivery" convertido para WebP animado com transparência,
+   recortado à volta do saco e ampliado com xBR. */
+.hero-lado { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: center; min-width: 0; width: 100%; }
+.entrega { position: relative; margin: -1.5rem auto 0; width: min(444px, 100%); pointer-events: none; }
+.entrega img { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 444 / 480; }
+/* luz suave por trás do saco */
 .entrega::before {
-  content: ""; position: absolute; left: 50%; bottom: 14px; width: 170px; height: 170px;
+  content: ""; position: absolute; left: 50%; bottom: 4%; width: 82%; aspect-ratio: 1;
   transform: translateX(-50%); border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 60%, transparent);
 }
-/* sombra no "chão", por baixo do saco */
+/* sombra no chão, por baixo do saco */
 .entrega::after {
-  content: ""; position: absolute; left: 50%; bottom: 17px; width: 92px; height: 12px;
-  transform: translateX(-50%); border-radius: 50%; background: rgba(8, 20, 70, .35); filter: blur(4px);
+  content: ""; position: absolute; left: 49.5%; bottom: 5.5%; width: 50%; height: 3.5%;
+  transform: translateX(-50%); border-radius: 50%; background: rgba(8, 20, 70, .38); filter: blur(7px);
 }
-.entrega img { position: relative; z-index: 1; display: block; width: 224px; height: 192px; }
-@media (min-width: 920px) {
-  .hero-lado { align-items: flex-end; }
-  .entrega { margin-right: calc(50% - 112px); }
-}
-@media (max-width: 919px) {
-  .entrega { width: 168px; height: 144px; margin-bottom: -.25rem; }
-  .entrega img { width: 168px; height: 144px; }
-  .entrega::before { width: 128px; height: 128px; bottom: 10px; }
-  .entrega::after { bottom: 13px; width: 70px; }
-}
-
-/* Animação maior, sozinha no lado direito do hero (sem a sugestão do dia) */
-.hero-lado { align-self: center; justify-content: center; }
-.entrega { width: 392px; height: 336px; margin: 0 auto; }
-.entrega img { width: 392px; height: 336px; }
-.entrega::before { width: 300px; height: 300px; bottom: 24px; }
-.entrega::after { width: 150px; height: 16px; bottom: 60px; filter: blur(6px); }
-@media (min-width: 920px) { .hero-lado { align-items: center; } .entrega { margin: 0 auto 1rem; } }
-@media (max-width: 919px) {
-  .entrega { width: 260px; height: 223px; }
-  .entrega img { width: 260px; height: 223px; }
-  .entrega::before { width: 200px; height: 200px; bottom: 16px; }
-  .entrega::after { width: 100px; height: 11px; bottom: 40px; }
-}
-
-/* Saco ainda maior */
-.entrega { width: 504px; height: 432px; max-width: 100%; }
-.entrega img { width: 504px; height: 432px; max-width: 100%; height: auto; }
-.entrega::before { width: 386px; height: 386px; bottom: 31px; }
-.entrega::after { width: 193px; height: 20px; bottom: 77px; filter: blur(7px); }
-@media (min-width: 920px) { .entrega { margin: -1.5rem auto 0; } }
-@media (max-width: 919px) {
-  .entrega { width: 310px; height: 266px; }
-  .entrega img { width: 310px; height: 266px; }
-  .entrega::before { width: 238px; height: 238px; bottom: 19px; }
-  .entrega::after { width: 119px; height: 13px; bottom: 47px; }
-}
-/* encolhe com a coluna em ecrãs mais estreitos, mantendo a sombra no sítio */
-.hero-lado { min-width: 0; width: 100%; }
-.entrega { width: min(504px, 100%); height: auto; aspect-ratio: 504 / 432; }
-.entrega img { width: 100%; height: 100%; }
-.entrega::before { width: 76.6%; height: auto; aspect-ratio: 1; bottom: 7.2%; }
-.entrega::after { width: 38.3%; height: 4.6%; bottom: 17.8%; }
-@media (max-width: 919px) { .entrega { width: min(310px, 100%); height: auto; } .entrega img { width: 100%; height: 100%; } }
-
-/* =========================================================
-   Saco "pronto a levantar" desenhado em SVG (nítido em qualquer tamanho)
-   Ciclo de 7 s: três produtos caem no saco, a aba fecha, o selo é colado
-   e aparece "Pronto a levantar". Com movimento reduzido fica o saco fechado.
-   ========================================================= */
-.entrega { width: min(560px, 100%); height: auto; aspect-ratio: 400 / 360; margin: -1rem auto 0; }
-.entrega::after { display: none; }
-.entrega::before { width: 74%; aspect-ratio: 1; height: auto; bottom: 6%; }
-.saco { position: relative; z-index: 1; display: block; width: 100%; height: 100%; overflow: hidden; }
-.saco * { transform-box: fill-box; }
-.saco-sombra { fill: rgba(8, 20, 70, .38); filter: blur(3px); transform-origin: center; animation: saco-sombra 7s ease-in-out infinite; }
-.saco-interior { fill: #7b4f2c; stroke: #2b2433; stroke-width: 3.5; stroke-linejoin: round; animation: saco-abrir 7s ease-in-out infinite; }
-.saco-borda { animation: saco-abrir 7s ease-in-out infinite; }
-.saco-corpo { transform-origin: bottom center; animation: saco-pulo 7s ease-in-out infinite; }
-.saco-aba { transform-origin: top center; animation: saco-aba 7s cubic-bezier(.3, 1.4, .5, 1) infinite; }
-.item { animation: 7s cubic-bezier(.45, 0, .7, 1) infinite; transform-origin: center; }
-.item-1 { animation-name: saco-cai-1; }
-.item-2 { animation-name: saco-cai-2; }
-.item-3 { animation-name: saco-cai-3; }
-.saco-clarao { fill: none; stroke: #fff; stroke-width: 4; transform-origin: center; animation: saco-clarao 7s ease-out infinite; }
-.saco-selo { transform-origin: center; animation: saco-selo 7s cubic-bezier(.2, 1.3, .4, 1) infinite; }
-.saco-etiqueta { transform-origin: top center; animation: saco-etiqueta 7s ease-in-out infinite; }
-.saco-brilhos { transform-origin: center; animation: saco-brilhos 7s ease-out infinite; }
-.saco-texto {
-  fill: #fff; font-family: var(--f); font-weight: 750; font-size: 25px; letter-spacing: .02em; font-stretch: 85%;
-  animation: saco-texto 7s ease-out infinite;
-}
-.saco-palco { animation: saco-ciclo 7s ease-in-out infinite; }
-
-@keyframes saco-ciclo { 0% { opacity: 0; } 3%, 93% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes saco-cai-1 {
-  0%, 6% { transform: translateY(-280px) rotate(-25deg); }
-  16% { transform: translateY(80px) rotate(8deg); }
-  100% { transform: translateY(80px) rotate(8deg); }
-}
-@keyframes saco-cai-2 {
-  0%, 16% { transform: translateY(-280px) rotate(30deg); }
-  26% { transform: translateY(80px) rotate(-6deg); }
-  100% { transform: translateY(80px) rotate(-6deg); }
-}
-@keyframes saco-cai-3 {
-  0%, 26% { transform: translateY(-280px) rotate(-18deg); }
-  36% { transform: translateY(80px) rotate(4deg); }
-  100% { transform: translateY(80px) rotate(4deg); }
-}
-@keyframes saco-pulo {
-  0%, 14%, 19%, 24%, 29%, 34%, 39%, 49%, 100% { transform: none; }
-  16%, 26%, 36% { transform: scale(1.03, .95); }
-  44% { transform: scale(.98, 1.03); }
-}
-@keyframes saco-sombra {
-  0%, 14%, 19%, 24%, 29%, 34%, 39%, 100% { transform: none; }
-  16%, 26%, 36% { transform: scaleX(1.08); }
-}
-@keyframes saco-abrir { 0%, 40% { opacity: 1; } 44%, 100% { opacity: 0; } }
-@keyframes saco-aba {
-  0%, 40% { transform: scaleY(0); opacity: 0; }
-  41% { opacity: 1; }
-  46%, 100% { transform: scaleY(1); opacity: 1; }
-}
-@keyframes saco-selo {
-  0%, 48% { transform: scale(2.6) rotate(-40deg); opacity: 0; }
-  53% { transform: scale(.92) rotate(6deg); opacity: 1; }
-  56%, 100% { transform: none; opacity: 1; }
-}
-@keyframes saco-clarao {
-  0%, 52% { transform: scale(.6); opacity: 0; }
-  54% { opacity: .9; }
-  64%, 100% { transform: scale(2.6); opacity: 0; }
-}
-@keyframes saco-etiqueta {
-  0%, 53% { transform: scaleY(0); opacity: 0; }
-  57% { transform: rotate(14deg); opacity: 1; }
-  61% { transform: rotate(-9deg); }
-  65% { transform: rotate(5deg); }
-  69%, 100% { transform: none; opacity: 1; }
-}
-@keyframes saco-brilhos {
-  0%, 53% { transform: scale(.4); opacity: 0; }
-  57% { transform: scale(1); opacity: 1; }
-  68%, 100% { transform: scale(1.25); opacity: 0; }
-}
-@keyframes saco-texto {
-  0%, 60% { opacity: 0; transform: translateY(12px); }
-  68%, 100% { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .saco *, .saco-palco { animation: none !important; }
-  .item, .saco-interior, .saco-borda, .saco-clarao, .saco-brilhos { opacity: 0; }
-  .saco-aba, .saco-selo, .saco-etiqueta, .saco-texto { opacity: 1; transform: none; }
-}
-@media (max-width: 919px) { .entrega { width: min(340px, 100%); margin-top: 0; } }
+@media (max-width: 919px) { .entrega { width: min(300px, 100%); margin-top: 0; } }
