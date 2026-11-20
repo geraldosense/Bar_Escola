@@ -470,7 +470,8 @@ function renderContador() {
   const c = $('#cartCount');
   c.textContent = n;
   c.dataset.zero = String(n === 0);
-  $('#cartBtn').setAttribute('aria-label', `Abrir pedido, ${n} ${n === 1 ? 'artigo' : 'artigos'}`);
+  $('#cartBtn').setAttribute('aria-label', `Abrir o pedido, ${n} ${n === 1 ? 'artigo' : 'artigos'}`);
+  $('#cartBtn').title = n ? `O teu pedido: ${n} ${n === 1 ? 'artigo' : 'artigos'}` : 'O teu pedido';
 }
 
 function renderPedido() {
@@ -621,7 +622,23 @@ const ESTADOS = {
   CANCELADA: { cls: 'cancelada', txt: 'Cancelada, valor devolvido' },
 };
 
+/* Bolha no ícone das senhas: quantas estão por levantar (amarela quando há uma pronta). */
+function renderSenhasTopo() {
+  const ativas = state.encomendas.filter((e) => ['PAGA', 'EM_PREPARACAO', 'PRONTA'].includes(e.estado));
+  const prontas = ativas.filter((e) => e.estado === 'PRONTA').length;
+  const bolha = $('#senhasCount'), btn = $('#senhasBtn');
+  bolha.textContent = ativas.length;
+  bolha.hidden = !ativas.length;
+  bolha.classList.toggle('alerta', prontas > 0);
+  const txt = !ativas.length ? 'As minhas senhas'
+    : prontas ? `As minhas senhas: ${prontas} ${prontas === 1 ? 'pronta' : 'prontas'} para levantar`
+      : `As minhas senhas: ${ativas.length} por levantar`;
+  btn.setAttribute('aria-label', txt);
+  btn.title = txt;
+}
+
 function renderEncomendas() {
+  renderSenhasTopo();
   const el = $('#listaEncomendas');
   if (!state.encomendas.length) {
     el.innerHTML = '<p class="senhas-vazio">Ainda não tens senhas. Quando pagares um pedido, o número aparece aqui e no ecrã do balcão.</p>';
@@ -800,24 +817,6 @@ function ligarEventos() {
   $('#levantamento').addEventListener('change', renderPedido);
   $('#confirmar').addEventListener('click', pagar);
   $('#esvaziar').addEventListener('click', () => { state.carrinho = {}; guardar(); renderPedido(); renderGrid(); aviso('Pedido esvaziado'); });
-
-  const toggle = $('#navToggle'), nav = $('#mainNav');
-  toggle.addEventListener('click', () => {
-    const aberto = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!aberto));
-    nav.classList.toggle('aberto', !aberto);
-  });
-  nav.addEventListener('click', (e) => {
-    if (e.target.closest('a')) { toggle.setAttribute('aria-expanded', 'false'); nav.classList.remove('aberto'); }
-  });
-
-  if ('IntersectionObserver' in window) {
-    const links = $$('#mainNav a');
-    const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-      if (en.isIntersecting) links.forEach((a) => a.classList.toggle('ativo', a.getAttribute('href') === '#' + en.target.id));
-    }), { rootMargin: '-40% 0px -55% 0px' });
-    ['inicio', 'menu', 'encomendas', 'horario'].forEach((id) => io.observe(document.getElementById(id)));
-  }
 
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#pesquisa').focus(); }

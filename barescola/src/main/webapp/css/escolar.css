@@ -619,3 +619,29 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
 .bil-foto img { transition: transform .3s ease; }
 .bilhete:hover .bil-foto img { transform: scale(1.03); }
 .bilhete.esgotado .bil-foto img { filter: grayscale(1); opacity: .5; }
+
+/* ---------- Topo só com ícones (senhas, pedido, conta) ---------- */
+.topo-acoes { gap: .5rem; }
+.btn-topo {
+  position: relative; width: 42px; height: 42px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid var(--linha); background: var(--papel); color: var(--tinta);
+  cursor: pointer; text-decoration: none;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.btn-topo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.btn-topo:hover { border-color: var(--azul); color: var(--azul); }
+.btn-topo.btn-pedido { background: var(--tinta); border-color: var(--tinta); color: #fff; height: 42px; padding: 0; gap: 0; }
+.btn-topo.btn-pedido:hover { background: var(--azul); border-color: var(--azul); color: #fff; }
+.btn-topo .bolha {
+  position: absolute; top: -5px; right: -6px;
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--azul); color: #fff; font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--papel);
+}
+.btn-topo .bolha.alerta { background: var(--senha); color: var(--tinta); animation: pulo .5s ease 2; }
+.btn-topo .contador[data-zero="true"] { display: none; }
+.btn-topo .contador { background: var(--senha); color: var(--tinta); }
+.btn-pedido.mexeu .contador { animation: pulo .4s ease; }
+.marca { margin-right: auto; }

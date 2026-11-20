@@ -9,30 +9,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=1">
-  <script type="module" src="../js/aluno.js?v=3"></script>
+  <link rel="stylesheet" href="../css/escolar.css?v=2">
+  <script type="module" src="../js/aluno.js?v=4"></script>
 </head>
 <body>
   <a class="saltar" href="#menu">Saltar para o menu</a>
 
   <header class="topo">
     <div class="wrap topo-in">
-      <a href="#inicio" class="marca"><img src="../img/logo/logo.svg" alt="BarEscola" width="162" height="30"></a>
-
-      <nav class="nav" id="mainNav" aria-label="Navegação principal">
-        <a href="#menu">Menu</a>
-        <a href="#encomendas">Encomendas</a>
-        <a href="#horario">Horário</a>
-      </nav>
+      <a href="#inicio" class="marca" title="Voltar ao início"><img src="../img/logo/logo.svg" alt="BarEscola" width="162" height="30"></a>
 
       <div class="topo-acoes">
-        <button type="button" class="cartao" data-saldo-botao aria-pressed="false" aria-label="Mostrar saldo do cartão" title="Mostrar saldo" hidden>
-          <span class="cartao-rot">Cartão</span>
-          <strong data-saldo aria-live="polite"></strong>
-        </button>
-        <button class="btn-pedido" id="cartBtn" aria-controls="cartDrawer" aria-expanded="false">
-          <span>Pedido</span>
-          <span class="contador" id="cartCount" data-zero="true">0</span>
+        <a class="btn-topo" id="senhasBtn" href="#encomendas" aria-label="As minhas senhas" title="As minhas senhas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V9a2.5 2.5 0 0 0 0 5v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v1.5M14.5 10.5v2M14.5 16v1.5"/><path d="M7.5 10h4M7.5 13h3"/></svg>
+          <span class="bolha" id="senhasCount" hidden>0</span>
+        </a>
+        <button class="btn-topo btn-pedido" id="cartBtn" aria-controls="cartDrawer" aria-expanded="false" aria-label="Abrir o pedido" title="O teu pedido">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17.5" cy="19.5" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.1"/></svg>
+          <span class="bolha contador" id="cartCount" data-zero="true">0</span>
         </button>
         <details class="utilizador">
           <summary data-avatar aria-label="Conta"></summary>
@@ -41,9 +35,6 @@
             <form method="post" action="../logout"><button type="submit">Sair</button></form>
           </div>
         </details>
-        <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir navegação">
-          <span></span><span></span>
-        </button>
       </div>
     </div>
   </header>
