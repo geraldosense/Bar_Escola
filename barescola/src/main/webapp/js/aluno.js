@@ -283,8 +283,9 @@ function renderLevantamento() {
    6. MENU
    ======================================================= */
 function renderDestaque() {
-  const lista = state.produtos.filter((p) => disponivel(p) > 0);
   const el = $('#destaque');
+  if (!el) return;                       // a sugestão do dia saiu do hero
+  const lista = state.produtos.filter((p) => disponivel(p) > 0);
   if (!lista.length) { el.innerHTML = '<h3>Hoje o menu está vazio</h3>'; return; }
   const dia = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
   const p = lista[dia % lista.length];

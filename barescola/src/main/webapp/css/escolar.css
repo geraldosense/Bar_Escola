@@ -733,3 +733,17 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
   .entrega::before { width: 128px; height: 128px; bottom: 10px; }
   .entrega::after { bottom: 13px; width: 70px; }
 }
+
+/* Animação maior, sozinha no lado direito do hero (sem a sugestão do dia) */
+.hero-lado { align-self: center; justify-content: center; }
+.entrega { width: 392px; height: 336px; margin: 0 auto; }
+.entrega img { width: 392px; height: 336px; }
+.entrega::before { width: 300px; height: 300px; bottom: 24px; }
+.entrega::after { width: 150px; height: 16px; bottom: 60px; filter: blur(6px); }
+@media (min-width: 920px) { .hero-lado { align-items: center; } .entrega { margin: 0 auto 1rem; } }
+@media (max-width: 919px) {
+  .entrega { width: 260px; height: 223px; }
+  .entrega img { width: 260px; height: 223px; }
+  .entrega::before { width: 200px; height: 200px; bottom: 16px; }
+  .entrega::after { width: 100px; height: 11px; bottom: 40px; }
+}
