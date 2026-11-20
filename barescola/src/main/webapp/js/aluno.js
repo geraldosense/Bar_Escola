@@ -203,6 +203,10 @@ function tique() {
     const fase = faseAtual(agora);
     const minuto = Math.floor(agora.getTime() / 60000);
     renderRelogio(agora, fase);
+    if (minuto !== ultimoMinuto && ultimoMinuto !== -1) {
+      const s = segDoDia(agora);
+      if (intervalos().some((i) => i.aberto && s >= seg(i.fecho))) recarregarIntervalos();   // RN3: fechou agora
+    }
     if (fase.chave !== ultimaChave || minuto !== ultimoMinuto) {
       const mudou = ultimaChave && fase.chave !== ultimaChave;
       ultimaChave = fase.chave; ultimoMinuto = minuto;
@@ -241,9 +245,12 @@ function renderHero(agora = new Date(), fase = faseAtual(agora)) {
   const rot = $('#heroRot'), sub = $('#heroSub');
   if (fase.tipo === 'aula') {
     rot.textContent = `Até ao ${fase.iv.nome.toLowerCase()}`;
+    const seguinteAberto = ivs.find((i) => i.aberto && seg(i.inicio) > seg(fase.iv.inicio));
     sub.textContent = fase.iv.aberto
       ? `Toca às ${fase.iv.inicio}. Encomenda até às ${fase.iv.fecho} e o pedido fica pronto no toque.`
-      : `Toca às ${fase.iv.inicio}. As encomendas para este intervalo já fecharam; escolhe o seguinte.`;
+      : seguinteAberto
+        ? `Toca às ${fase.iv.inicio}. As encomendas para este intervalo fecharam às ${fase.iv.fecho}; podes encomendar para o ${seguinteAberto.nome.toLowerCase()} (${seguinteAberto.inicio}).`
+        : `Toca às ${fase.iv.inicio}. As encomendas fecharam às ${fase.iv.fecho} (15 minutos antes do toque) e hoje já não há mais intervalos para encomendar.`;
   } else if (fase.tipo === 'intervalo') {
     rot.textContent = `${fase.iv.nome} a decorrer`;
     sub.textContent = `Acaba às ${fase.iv.fim}. Se já tens senha, levanta-a no balcão.`;
@@ -681,7 +688,12 @@ function renderPedido() {
   // Passo 1
   const erro = $('#cartErro');
   erro.hidden = !semIntervalo;
-  if (semIntervalo) erro.textContent = 'Hoje já não há intervalos abertos para encomendar.';
+  if (semIntervalo) {
+    const ultimo = intervalos().at(-1);
+    erro.textContent = ultimo
+      ? `As encomendas de hoje fecharam às ${ultimo.fecho} (15 minutos antes do ${ultimo.nome.toLowerCase()}). Amanhã já podes encomendar.`
+      : 'Hoje já não há intervalos abertos para encomendar.';
+  }
   $('#continuar').disabled = semIntervalo;
 
   // Passos visíveis
@@ -739,6 +751,7 @@ function mudarQtd(id, d) {
 
 const gaveta = () => $('#cartDrawer');
 function abrirPedido() {
+  recarregarIntervalos();
   renderLevantamento();
   pag.passo = 'pedido';
   renderPedido();
@@ -828,8 +841,9 @@ async function pagar() {
     await Promise.all([recarregarProdutos(), carregarEncomendas()]);
   } catch (e) {
     mostrarErro(e);
+    if (e.codigo === 'ENCOMENDAS_FECHADAS') { await recarregarIntervalos(); pag.passo = 'pedido'; }
+    else pag.passo = 'pagamento';
     $('#cartFoot').hidden = false;
-    pag.passo = 'pagamento';
     await recarregarProdutos();
   } finally {
     delete btn.dataset.aPagar;
