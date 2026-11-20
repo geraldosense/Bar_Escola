@@ -820,3 +820,16 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
 .rede-logo + .rede-logo b::before { content: ", "; }
 .rede-logo.com-logo + .rede-logo b::before { content: ""; }
 .campo .rede img { height: 14px; width: auto; vertical-align: -2px; }
+
+/* Logótipos das marcas: caixa branca um pouco mais larga, logótipo inteiro sem cortar */
+.metodo { grid-template-columns: 64px 1fr 20px; }
+.metodo-ic { width: 64px; height: 40px; border-radius: 8px; }
+.metodo-ic.com-logo { background: #fff; border: 1px solid var(--linha); }
+.metodo-ic .logo-oficial { inset: 5px 7px; width: calc(100% - 14px); height: calc(100% - 10px); }
+.ic-paypal.com-logo .logo-oficial { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+.rede-logo .logo-oficial { height: 18px; border-radius: 2px; }
+.redes { gap: .4rem; margin-top: 2px; }
+.rede-logo + .rede-logo b::before { content: none; }
+.rede-logo.sem-logo + .rede-logo.sem-logo { margin-left: -.4rem; }
+.rede-logo.sem-logo + .rede-logo.sem-logo b::before { content: ", "; }
+.rede-logo .logo-oficial { height: 20px; }
