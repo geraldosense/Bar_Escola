@@ -1,0 +1,75 @@
+/* =========================================================
+   BarEscola – tema "cobalto e senha" para balcão, gestão, login e erros.
+   Carrega depois de app.css: troca as cores e a letra e põe a navegação
+   num topo branco, como na área do aluno.
+   ========================================================= */
+:root {
+  --marinho: #1f3fbf;
+  --marinho-2: #132a80;
+  --papel: #f1f2f6;
+  --tinta: #0f1a3d;
+  --tinta-2: #4a5373;
+  --linha: #d8dbe5;
+  --linha-forte: #b9bfd2;
+  --senha: #ffc93c;
+  --senha-claro: #fff4d1;
+  --vermelho: #c8361f;
+  --letra-titulo: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --letra-texto: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-controlo: 4px;
+  --r-painel: 10px;
+}
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-stretch: 78%; font-weight: 750; letter-spacing: -.01em; }
+:focus-visible { outline-color: var(--marinho); }
+
+/* Topo branco (em vez da barra lateral) */
+.app { background: var(--papel); }
+.app .lateral {
+  position: sticky; inset: auto; top: 0; z-index: 40;
+  width: auto; height: 60px; padding: 0 max(1.25rem, calc((100% - 1240px) / 2));
+  flex-direction: row; align-items: center; gap: 2rem;
+  background: #fff; color: var(--tinta); border-bottom: 1px solid var(--linha); box-shadow: none;
+}
+.app .lateral-marca { display: flex; align-items: center; gap: .75rem; margin: 0; padding: 0; }
+.app .lateral-marca img { width: auto; height: 30px; max-width: none; }
+.app .lateral-area { margin: 0; padding-left: .75rem; border-left: 1px solid var(--linha); color: var(--tinta-2); font-size: .9rem; }
+.app .lateral-nav { display: flex; gap: 1.5rem; overflow-x: auto; scrollbar-width: none; }
+.app .lateral-nav a {
+  min-height: 0; padding: .25rem 0; border-radius: 0; gap: .45rem;
+  color: var(--tinta-2); font-weight: 500; border-bottom: 2px solid transparent; flex: none;
+}
+.app .lateral-nav a svg { width: 18px; height: 18px; }
+.app .lateral-nav a:hover { background: none; color: var(--tinta); }
+.app .lateral-nav a[aria-current="page"] { background: none; color: var(--tinta); font-weight: 600; border-bottom-color: var(--marinho); box-shadow: none; }
+.app .lateral-frase { display: none; }
+.app .area { margin-left: 0; }
+
+/* Faixa azul simples */
+.app .faixa { background: var(--marinho); padding: 1.25rem max(1.25rem, calc((100% - 1240px) / 2)) 2rem; min-height: 0; }
+.app .faixa::before, .app .faixa-foto { display: none; }
+.app .faixa-titulo h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-stretch: 62%; font-weight: 800; letter-spacing: -.03em; }
+.app .faixa-titulo h1 em { color: var(--senha); }
+.app .faixa-titulo h1::after { display: none; }
+.app .faixa-titulo p { color: #e6eafc; }
+.app .grupo-topo { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); border-radius: 6px; }
+.app .painel { margin-top: 0; border-radius: 0; padding: 2rem max(1.25rem, calc((100% - 1240px) / 2)) 3rem; background: var(--papel); }
+.app .onda-canto { display: none; }
+
+/* Componentes */
+.app .cartao, .app .senha { box-shadow: none; border: 1px solid var(--linha); }
+.app .senha::before, .app .senha::after { background: var(--papel); border: 1px solid var(--linha); }
+.btn { border-radius: 4px; font-weight: 650; }
+.coluna > h2 { border-bottom-color: var(--marinho); font-stretch: 75%; }
+.coluna-prontas > h2 { border-bottom-color: var(--senha); }
+th { border-bottom-color: var(--marinho); }
+
+@media (max-width: 760px) {
+  .app .lateral { gap: 1rem; height: 56px; }
+  .app .lateral-area { display: none; }
+  .app .lateral-nav a span { display: none; }
+}
+
+/* Login, registo e erros */
+.login-simples, .pagina-login { background: var(--marinho); }
+.app .lateral-marca { text-decoration: none; }
