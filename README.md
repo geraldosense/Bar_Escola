@@ -385,7 +385,7 @@ As tabelas e os dados de exemplo (produtos, alunos e intervalos) são criados au
 
 ### Modo demonstração
 
-Os intervalos de exemplo são às 10:05, 11:50, 13:20, 15:05 e 16:50. Depois das 16:35, a RN3 bloqueia
+A escola abre às 08:30 e a saída é às 17:30. Os intervalos são às 09:30–09:45, 11:45–12:00, almoço 13:00–14:15 e 15:15–15:30 (definidos em `config/HorarioEscolar.java`). Depois das 15:00, a RN3 bloqueia
 novas encomendas. Para demonstrar a aplicação a qualquer hora, arrancar o WildFly com a variável
 `BARESCOLA_MODO_DEMO=true`. Ver [docs/demo-day.md](barescola/docs/demo-day.md).
 
