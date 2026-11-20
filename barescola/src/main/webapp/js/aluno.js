@@ -10,7 +10,7 @@ import {
 /* =======================================================
    1. CONFIGURAÇÃO
    ======================================================= */
-const HORARIO = { abre: '07:45', fecha: '17:30', dias: [1, 2, 3, 4, 5] }; // segunda a sexta
+const HORARIO = { abre: '08:30', fecha: '17:30', dias: [1, 2, 3, 4, 5] }; // segunda a sexta
 const FECHO_ANTES = 15;            // minutos (RN3): igual ao servidor
 const duracaoIntervalo = (iv) => (/almo/i.test(iv.nome) ? 60 : 15);
 const MAX_POR_PRODUTO = 20;
