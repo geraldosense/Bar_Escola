@@ -722,3 +722,84 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
   transform: translateX(-50%); border-radius: 50%; background: rgba(8, 20, 70, .38); filter: blur(7px);
 }
 @media (max-width: 919px) { .entrega { width: min(300px, 100%); margin-top: 0; } }
+
+/* =========================================================
+   Pagamento em dois passos (pedido → método)
+   ========================================================= */
+.passos-pedido { list-style: none; margin: 0 0 .25rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; counter-reset: passo; }
+.passos-pedido li {
+  counter-increment: passo; font-size: .8rem; font-weight: 600; color: var(--tinta-3);
+  padding-top: .45rem; border-top: 4px solid var(--linha);
+}
+.passos-pedido li::before { content: counter(passo) ". "; }
+.passos-pedido li[aria-current="step"] { color: var(--tinta); border-top-color: var(--azul); }
+.passos-pedido li.feito { color: var(--tinta-2); border-top-color: var(--azul); }
+.passo-pedido { display: grid; gap: .85rem; }
+.passo-pedido[hidden] { display: none !important; }
+
+.voltar-passo {
+  justify-self: start; display: inline-flex; align-items: center; gap: .3rem;
+  background: none; border: 0; padding: .1rem 0; cursor: pointer; color: var(--tinta-2); font-size: .9rem; font-weight: 600;
+}
+.voltar-passo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.voltar-passo:hover { color: var(--azul); }
+
+.metodos { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.metodos legend { font-weight: 700; font-size: 1rem; margin-bottom: .5rem; padding: 0; }
+.metodo {
+  position: relative; display: grid; grid-template-columns: 44px 1fr 20px; align-items: center; gap: .8rem;
+  padding: .7rem .85rem; border: 1.5px solid var(--linha); border-radius: var(--r); background: var(--papel); cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.metodo:hover { border-color: #b9bfd2; }
+.metodo input { position: absolute; opacity: 0; pointer-events: none; }
+/* círculo de seleção à direita */
+.metodo::after {
+  content: ""; grid-column: 3; grid-row: 1; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid #b9bfd2; background: var(--papel); box-sizing: border-box;
+}
+.metodo:has(input:checked) { border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-claro); }
+.metodo:has(input:checked)::after { border: 6px solid var(--azul); }
+.metodo:has(input:focus-visible) { outline: 2.5px solid var(--azul); outline-offset: 2px; }
+.metodo-ic { width: 44px; height: 32px; border-radius: 6px; display: grid; place-items: center; }
+.metodo-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic-saldo { background: var(--azul-claro); color: var(--azul); }
+.ic-saldo .chip { fill: var(--senha); stroke: none; }
+.ic-mbway { background: #fde8ea; color: #c8102e; }
+.ic-paypal { background: #e6f0fb; color: #0b4a8f; }
+.ic-cartao { background: #eceff4; color: var(--tinta); }
+.metodo-txt { display: grid; line-height: 1.25; }
+.metodo-txt strong { font-size: .97rem; }
+.metodo-txt small { color: var(--tinta-3); font-size: .82rem; }
+
+.metodo-detalhe { display: grid; gap: .75rem; }
+.metodo-detalhe:empty { display: none; }
+.metodo-detalhe .contas { margin: 0; }
+.metodo-detalhe input { height: 44px; padding: 0 .75rem; border: 1.5px solid var(--linha); border-radius: var(--r-s); background: var(--papel); font: inherit; color: var(--tinta); width: 100%; }
+.metodo-detalhe input:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-claro); }
+.metodo-detalhe input[aria-invalid="true"] { border-color: var(--vermelho); box-shadow: 0 0 0 3px #fbe7e3; }
+.campo-prefixo { display: flex; align-items: stretch; }
+.campo-prefixo b {
+  display: grid; place-items: center; padding: 0 .7rem; border: 1.5px solid var(--linha); border-right: 0;
+  border-radius: var(--r-s) 0 0 var(--r-s); background: var(--fundo); color: var(--tinta-2); font-weight: 600; font-size: .95rem;
+}
+.campo-prefixo input { border-radius: 0 var(--r-s) var(--r-s) 0 !important; }
+.campos-lado { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.campo .rede { font-style: normal; font-weight: 700; color: var(--azul); margin-left: .35rem; }
+.metodo-ajuda { font-size: .85rem; color: var(--tinta-2); }
+.nota-seguro { display: flex; align-items: flex-start; gap: .45rem; font-size: .8rem; color: var(--tinta-3); }
+.nota-seguro svg { width: 16px; height: 16px; flex: none; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* Espera pela confirmação (MB WAY, PayPal, cartão) */
+.a-confirmar { padding: 3rem 0 2rem; display: grid; justify-items: center; text-align: center; gap: .6rem; }
+.a-confirmar h3 { font-size: 1.35rem; }
+.a-confirmar p { color: var(--tinta-2); max-width: 32ch; }
+.a-confirmar small { color: var(--tinta-3); font-size: .8rem; }
+.anel {
+  width: 64px; height: 64px; border-radius: 50%; margin-bottom: .5rem;
+  background: conic-gradient(var(--azul) var(--p, 0%), var(--azul-claro) 0);
+  -webkit-mask: radial-gradient(circle, transparent 23px, #000 24px); mask: radial-gradient(circle, transparent 23px, #000 24px);
+  animation: anel-encher var(--dur, 3s) linear forwards;
+}
+@property --p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes anel-encher { to { --p: 100%; } }

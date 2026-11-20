@@ -1,5 +1,7 @@
 package pt.escola.barescola.dto;
 
+import pt.escola.barescola.model.MetodoPagamento;
+
 import java.io.Serializable;
 
 import java.math.BigDecimal;
@@ -21,6 +23,7 @@ public record EncomendaDTO(
         LocalDateTime dataHora,
         BigDecimal total,
         EstadoEncomenda estado,
+        MetodoPagamento metodoPagamento,
         boolean podeCancelar,
         boolean entregaAutomatica,
         List<LinhaEncomendaDTO> linhas) implements Serializable {
@@ -37,6 +40,7 @@ public record EncomendaDTO(
                 e.getDataHora(),
                 e.getTotal(),
                 e.getEstado(),
+                e.getMetodoPagamento(),
                 e.getEstado().podeCancelar(),
                 e.isEntregaAutomatica(),
                 e.getLinhas().stream().map(LinhaEncomendaDTO::from).toList());

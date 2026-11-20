@@ -103,6 +103,7 @@ public class EncomendaService {
 
         // Montar a encomenda (o preço unitário fica "congelado" em cada linha)
         Encomenda encomenda = new Encomenda(aluno, intervalo, relogio.agora());
+        encomenda.setMetodoPagamento(pedido.metodo());
         for (LinhaPedidoDTO linha : pedido.linhas()) {
             Produto produto = em.find(Produto.class, linha.produtoId(), LockModeType.PESSIMISTIC_WRITE);
             if (produto == null) {
@@ -117,12 +118,14 @@ public class EncomendaService {
             encomenda.adicionarLinha(new LinhaEncomenda(produto, linha.quantidade()));
         }
 
-        // RN1 – saldo
+        // RN1 – saldo (só quando se paga com o cartão de estudante; MB WAY, PayPal e cartão bancário são simulados)
         BigDecimal total = encomenda.getTotal();
-        if (!aluno.temSaldoPara(total)) {
-            throw new SaldoInsuficienteException(aluno.getSaldo(), total);
+        if (pedido.metodo().usaSaldo()) {
+            if (!aluno.temSaldoPara(total)) {
+                throw new SaldoInsuficienteException(aluno.getSaldo(), total);
+            }
+            aluno.debitar(total);
         }
-        aluno.debitar(total);
 
         // RN2 – stock (desce ao pagar). Uma falha aqui desfaz também o débito acima.
         for (LinhaEncomenda linha : encomenda.getLinhas()) {
@@ -140,7 +143,8 @@ public class EncomendaService {
         cozinha.enviar(encomenda.getId());
         eventos.fire(new EncomendaAlteradaEvent(encomenda.getId(), aluno.getEmail(), encomenda.getEstado()));
 
-        LOG.info(() -> "Encomenda #" + encomenda.getId() + " paga por " + aluno.getEmail() + " (" + total + " €)");
+        LOG.info(() -> "Encomenda #" + encomenda.getId() + " paga por " + aluno.getEmail() + " (" + total + " €, "
+                + encomenda.getMetodoPagamento().getNome() + ")");
         return new PagamentoDTO(EncomendaDTO.from(encomenda), aluno.getSaldo());
     }
 
@@ -165,7 +169,9 @@ public class EncomendaService {
                     "Só é possível cancelar encomendas no estado PAGA (estado atual: " + encomenda.getEstado() + ").");
         }
         encomenda.mudarEstado(EstadoEncomenda.CANCELADA);
-        encomenda.getAluno().creditar(encomenda.getTotal());
+        if (encomenda.getMetodoPagamento().usaSaldo()) {
+            encomenda.getAluno().creditar(encomenda.getTotal());   // o reembolso dos outros métodos é simulado
+        }
         for (LinhaEncomenda linha : encomenda.getLinhas()) {
             linha.getProduto().reporStock(linha.getQuantidade());
         }

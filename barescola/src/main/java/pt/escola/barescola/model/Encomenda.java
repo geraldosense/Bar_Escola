@@ -74,6 +74,11 @@ public class Encomenda {
     @Column(name = "data_atualizacao")
     private LocalDateTime dataAtualizacao;
 
+    /** Método escolhido no pagamento (as encomendas antigas ficam como SALDO). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metodo_pagamento", length = 10, columnDefinition = "VARCHAR(10) DEFAULT 'SALDO'")
+    private MetodoPagamento metodoPagamento = MetodoPagamento.SALDO;
+
     /** RN5 – marcada como ENTREGUE automaticamente pelo timer de fecho do dia. */
     @Column(name = "entrega_automatica", nullable = false)
     private boolean entregaAutomatica;
@@ -129,6 +134,12 @@ public class Encomenda {
     public EstadoEncomenda getEstado() { return estado; }
 
     public LocalDateTime getDataAtualizacao() { return dataAtualizacao; }
+
+    public MetodoPagamento getMetodoPagamento() { return metodoPagamento != null ? metodoPagamento : MetodoPagamento.SALDO; }
+
+    public void setMetodoPagamento(MetodoPagamento metodoPagamento) {
+        this.metodoPagamento = metodoPagamento != null ? metodoPagamento : MetodoPagamento.SALDO;
+    }
 
     public boolean isEntregaAutomatica() { return entregaAutomatica; }
 

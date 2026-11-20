@@ -21,6 +21,7 @@ const ESTADOS = {
   CANCELADA: { cls: 'cancelada', txt: 'Cancelada, valor devolvido' },
 };
 
+const METODOS = { SALDO: 'Cartão de estudante', MBWAY: 'MB WAY', PAYPAL: 'PayPal', CARTAO: 'Cartão bancário' };
 let encomendas = [];
 let destacar = null;
 
@@ -70,8 +71,8 @@ function senha(e, grande) {
         ${grande ? passos(e.estado) : ''}
         <ul>${e.linhas.map((l) => `<li><span>${l.quantidade} × ${esc(l.produto)}</span><span>${euros(l.subtotal)}</span></li>`).join('')}</ul>
         ${e.entregaAutomatica ? '<p class="nota">Fechada automaticamente no fim do dia.</p>' : ''}
-        <div class="senha-pe"><span>${data}</span><strong>${euros(e.total)}</strong></div>
-        ${e.podeCancelar ? `<div class="senha-acoes"><button type="button" class="btn-cancelar" data-cancelar="${e.id}">Cancelar e devolver ${euros(e.total)}</button></div>` : ''}
+        <div class="senha-pe"><span>${data}${e.metodoPagamento ? ` · ${METODOS[e.metodoPagamento] ?? e.metodoPagamento}` : ''}</span><strong>${euros(e.total)}</strong></div>
+        ${e.podeCancelar ? `<div class="senha-acoes"><button type="button" class="btn-cancelar" data-cancelar="${e.id}">${e.metodoPagamento && e.metodoPagamento !== 'SALDO' ? 'Cancelar e reembolsar' : 'Cancelar e devolver'} ${euros(e.total)}</button></div>` : ''}
       </div>
     </article>`;
 }

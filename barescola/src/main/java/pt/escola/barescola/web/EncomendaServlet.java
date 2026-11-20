@@ -1,5 +1,7 @@
 package pt.escola.barescola.web;
 
+import pt.escola.barescola.model.MetodoPagamento;
+
 import java.io.IOException;
 
 import jakarta.ejb.EJB;
@@ -29,7 +31,7 @@ public class EncomendaServlet extends HttpServlet {
 
         try {
             Long intervaloId = Long.valueOf(req.getParameter("intervaloId"));
-            PagamentoDTO pagamento = encomendas.pagar(new CriarEncomendaDTO(intervaloId, carrinho.paraLinhas()));
+            PagamentoDTO pagamento = encomendas.pagar(new CriarEncomendaDTO(intervaloId, carrinho.paraLinhas(), MetodoPagamento.SALDO));
             carrinho.limpar();
             sessao.setAttribute("flash.sucesso", "Encomenda #" + pagamento.encomenda().id()
                     + " paga! Saldo restante: " + pagamento.saldoRestante() + " €");

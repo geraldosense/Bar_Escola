@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=14">
-  <script type="module" src="../js/aluno.js?v=6"></script>
+  <link rel="stylesheet" href="../css/escolar.css?v=15">
+  <script type="module" src="../js/aluno.js?v=7"></script>
 </head>
 <body>
   <a class="saltar" href="#menu">Saltar para o menu</a>
@@ -176,18 +176,66 @@
     </header>
     <div class="gaveta-corpo" id="cartItems"></div>
     <footer class="gaveta-pe" id="cartFoot">
-      <label class="campo">
-        <span>Levantar no</span>
-        <select id="levantamento"></select>
-      </label>
-      <dl class="contas">
-        <div><dt>Saldo do cartão</dt><dd id="saldoAtual">0,00 €</dd></div>
-        <div><dt>Fica com</dt><dd id="saldoApos">0,00 €</dd></div>
-        <div class="contas-total"><dt>Total</dt><dd id="total">0,00 €</dd></div>
-      </dl>
-      <p class="erro" id="cartErro" role="alert" hidden></p>
-      <button class="btn btn-azul btn-largo" id="confirmar">Pagar com o cartão</button>
-      <button class="btn-texto" id="esvaziar">Esvaziar pedido</button>
+      <ol class="passos-pedido" aria-label="Passos do pedido">
+        <li id="pp1" aria-current="step">Pedido</li>
+        <li id="pp2">Pagamento</li>
+      </ol>
+
+      <!-- Passo 1: pedido -->
+      <div class="passo-pedido" id="passoPedido">
+        <label class="campo">
+          <span>Levantar no</span>
+          <select id="levantamento"></select>
+        </label>
+        <dl class="contas">
+          <div class="contas-total"><dt>Total</dt><dd id="total">0,00 €</dd></div>
+        </dl>
+        <p class="erro" id="cartErro" role="alert" hidden></p>
+        <button class="btn btn-azul btn-largo" id="continuar" type="button">Continuar para o pagamento</button>
+        <button class="btn-texto" id="esvaziar" type="button">Esvaziar pedido</button>
+      </div>
+
+      <!-- Passo 2: método de pagamento -->
+      <div class="passo-pedido" id="passoPagamento" hidden>
+        <button type="button" class="voltar-passo" id="voltarPedido">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao pedido
+        </button>
+        <fieldset class="metodos">
+          <legend>Como queres pagar?</legend>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="SALDO">
+            <span class="metodo-ic ic-saldo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><rect x="5.5" y="12.5" width="5" height="3.5" rx=".8" class="chip"/></svg></span>
+            <span class="metodo-txt"><strong>Cartão de estudante</strong><small id="metodoSaldoInfo">Saldo do cartão</small></span>
+          </label>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="MBWAY">
+            <span class="metodo-ic ic-mbway" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+            <span class="metodo-txt"><strong>MB WAY</strong><small>Confirmas no telemóvel</small></span>
+          </label>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="PAYPAL">
+            <span class="metodo-ic ic-paypal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 20.5l2.2-14h6.3c2.9 0 4.5 1.6 4 4.2-.5 2.9-2.6 4.3-5.4 4.3h-2.6l-.9 5.5Z"/><path d="M4.5 17.5l2.2-14"/></svg></span>
+            <span class="metodo-txt"><strong>PayPal</strong><small>Entras na tua conta PayPal</small></span>
+          </label>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="CARTAO">
+            <span class="metodo-ic ic-cartao" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
+            <span class="metodo-txt"><strong>Cartão de crédito ou débito</strong><small>Visa, Mastercard</small></span>
+          </label>
+        </fieldset>
+
+        <div class="metodo-detalhe" id="metodoDetalhe"></div>
+
+        <dl class="contas" id="contasPagamento">
+          <div class="contas-total"><dt>Total a pagar</dt><dd id="totalPagar">0,00 €</dd></div>
+        </dl>
+        <p class="erro" id="pagErro" role="alert" hidden></p>
+        <button class="btn btn-azul btn-largo" id="confirmar" type="button">Pagar</button>
+        <p class="nota-seguro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+          <span id="notaSeguro">Os dados do pagamento não são guardados.</span>
+        </p>
+      </div>
     </footer>
   </aside>
 

@@ -475,6 +475,146 @@ function renderContador() {
   $('#cartBtn').title = n ? `O teu pedido: ${n} ${n === 1 ? 'artigo' : 'artigos'}` : 'O teu pedido';
 }
 
+/* ---------- Pagamento: método escolhido e passos da gaveta ---------- */
+const METODOS = {
+  SALDO: { nome: 'Cartão de estudante', curto: 'o cartão de estudante' },
+  MBWAY: { nome: 'MB WAY', curto: 'MB WAY' },
+  PAYPAL: { nome: 'PayPal', curto: 'PayPal' },
+  CARTAO: { nome: 'Cartão bancário', curto: 'cartão' },
+};
+const pag = { passo: 'pedido', metodo: store.get('metodo', 'SALDO') };
+if (!METODOS[pag.metodo]) pag.metodo = 'SALDO';
+
+const soDigitos = (s) => String(s ?? '').replace(/\D/g, '');
+/* Algoritmo de Luhn: valida o número do cartão sem o enviar a lado nenhum */
+function luhnValido(numero) {
+  const d = soDigitos(numero);
+  if (d.length < 13 || d.length > 19) return false;
+  let soma = 0;
+  for (let i = 0; i < d.length; i++) {
+    let n = Number(d[d.length - 1 - i]);
+    if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+    soma += n;
+  }
+  return soma % 10 === 0;
+}
+const redeCartao = (numero) => {
+  const d = soDigitos(numero);
+  if (/^4/.test(d)) return 'Visa';
+  if (/^(5[1-5]|2[2-7])/.test(d)) return 'Mastercard';
+  if (/^3[47]/.test(d)) return 'American Express';
+  return '';
+};
+
+function irParaPasso(passo) {
+  if (passo === 'pagamento' && ($('#continuar').disabled)) return;
+  pag.passo = passo;
+  renderPedido();
+  const alvo = passo === 'pagamento' ? $(`input[name="metodo"][value="${pag.metodo}"]`) : $('#continuar');
+  alvo?.focus({ preventScroll: true });
+}
+
+function escolherMetodo(metodo) {
+  pag.metodo = metodo;
+  store.set('metodo', metodo);
+  desenharDetalheMetodo();
+  renderPedido();
+}
+
+/* Campos de cada método (os dados ficam só no browser e são apagados depois de pagar) */
+function desenharDetalheMetodo() {
+  const el = $('#metodoDetalhe');
+  const m = pag.metodo;
+  el.dataset.metodo = m;
+  if (m === 'SALDO') {
+    el.innerHTML = `
+      <dl class="contas">
+        <div><dt>Saldo do cartão</dt><dd id="saldoAtual">${euros(state.saldo)}</dd></div>
+        <div><dt>Fica com</dt><dd id="saldoApos">${euros(state.saldo - totalPedido())}</dd></div>
+      </dl>`;
+  } else if (m === 'MBWAY') {
+    el.innerHTML = `
+      <label class="campo">
+        <span>Número de telemóvel associado ao MB WAY</span>
+        <span class="campo-prefixo"><b>+351</b><input id="mbwayTel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="912 345 678" maxlength="11"></span>
+      </label>
+      <p class="metodo-ajuda">Vais receber um pedido de pagamento na app MB WAY. Tens 4 minutos para o aceitar.</p>`;
+  } else if (m === 'PAYPAL') {
+    el.innerHTML = `
+      <label class="campo">
+        <span>Email da conta PayPal</span>
+        <input id="paypalEmail" type="email" autocomplete="email" placeholder="nome@exemplo.pt">
+      </label>
+      <p class="metodo-ajuda">Abre-se a janela do PayPal para confirmares o pagamento com a tua palavra-passe.</p>`;
+  } else {
+    el.innerHTML = `
+      <label class="campo">
+        <span>Nome no cartão</span>
+        <input id="cartaoNome" type="text" autocomplete="cc-name" placeholder="Como aparece no cartão">
+      </label>
+      <label class="campo">
+        <span>Número do cartão <em class="rede" id="cartaoRede"></em></span>
+        <input id="cartaoNumero" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23">
+      </label>
+      <div class="campos-lado">
+        <label class="campo">
+          <span>Validade</span>
+          <input id="cartaoValidade" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5">
+        </label>
+        <label class="campo">
+          <span>CVV</span>
+          <input id="cartaoCvv" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4">
+        </label>
+      </div>`;
+  }
+}
+
+/* Formata enquanto se escreve: 912 345 678 · 4242 4242 4242 4242 · 12/27 */
+function formatarCampoPagamento(ev) {
+  const el = ev.target;
+  if (el.id === 'mbwayTel') {
+    const d = soDigitos(el.value).slice(0, 9);
+    el.value = d.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+  } else if (el.id === 'cartaoNumero') {
+    const d = soDigitos(el.value).slice(0, 19);
+    el.value = d.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+    $('#cartaoRede').textContent = redeCartao(d);
+  } else if (el.id === 'cartaoValidade') {
+    const d = soDigitos(el.value).slice(0, 4);
+    el.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+  } else if (el.id === 'cartaoCvv') {
+    el.value = soDigitos(el.value).slice(0, 4);
+  }
+  $('#pagErro').hidden = true;
+  el.removeAttribute('aria-invalid');
+}
+
+/* Valida os campos do método escolhido; devolve a mensagem de erro ou '' */
+function validarMetodo() {
+  const marcar = (id) => { const c = $('#' + id); c?.setAttribute('aria-invalid', 'true'); c?.focus(); };
+  if (pag.metodo === 'SALDO') {
+    return state.saldo < totalPedido() ? `Faltam ${euros(totalPedido() - state.saldo)} no cartão de estudante. Escolhe outro método ou tira alguns produtos.` : '';
+  }
+  if (pag.metodo === 'MBWAY') {
+    const d = soDigitos($('#mbwayTel').value);
+    if (!/^9[1236]\d{7}$/.test(d)) { marcar('mbwayTel'); return 'Escreve um número de telemóvel português com 9 algarismos (começa por 91, 92, 93 ou 96).'; }
+    return '';
+  }
+  if (pag.metodo === 'PAYPAL') {
+    const email = $('#paypalEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { marcar('paypalEmail'); return 'Escreve o email da tua conta PayPal.'; }
+    return '';
+  }
+  if ($('#cartaoNome').value.trim().length < 3) { marcar('cartaoNome'); return 'Escreve o nome como aparece no cartão.'; }
+  if (!luhnValido($('#cartaoNumero').value)) { marcar('cartaoNumero'); return 'O número do cartão não é válido. Confirma os algarismos.'; }
+  const [mm, aa] = $('#cartaoValidade').value.split('/').map(Number);
+  const agora = new Date();
+  const fimValidade = new Date(2000 + (aa || 0), mm || 0, 1);   // primeiro dia do mês seguinte
+  if (!mm || mm > 12 || !aa || fimValidade <= agora) { marcar('cartaoValidade'); return 'A validade não é válida ou o cartão já expirou (formato MM/AA).'; }
+  if (!/^\d{3,4}$/.test($('#cartaoCvv').value)) { marcar('cartaoCvv'); return 'O CVV são os 3 algarismos no verso do cartão.'; }
+  return '';
+}
+
 function renderPedido() {
   renderContador();
   const linhas = Object.entries(state.carrinho).map(([id, q]) => ({ p: produto(id), q })).filter((x) => x.p);
@@ -484,10 +624,11 @@ function renderPedido() {
     corpo.innerHTML = `
       <div class="pedido-vazio">
         <h3>Ainda não escolheste nada</h3>
-        <p>Adiciona produtos a partir do menu e paga aqui com o cartão de estudante.</p>
+        <p>Adiciona produtos a partir do menu e escolhe aqui como queres pagar.</p>
         <a href="#menu" class="btn btn-azul" data-fechar-pedido>Ir para o menu</a>
       </div>`;
     pe.hidden = true;
+    pag.passo = 'pedido';
     return;
   }
   pe.hidden = false;
@@ -498,29 +639,51 @@ function renderPedido() {
       <div class="linha-dir">
         <span class="linha-preco">${euros(p.preco * q)}</span>
         <div class="passo" role="group" aria-label="Quantidade de ${esc(p.nome)}">
-          <button type="button" data-qtd="-1" data-id="${p.id}" aria-label="${q === 1 ? 'Remover' : 'Menos um'}">−</button>
+          <button type="button" data-qtd="-1" data-id="${p.id}" aria-label="${q === 1 ? 'Remover' : 'Menos um'}" ${pag.passo === 'pagamento' ? 'disabled' : ''}>−</button>
           <output>${q}</output>
-          <button type="button" data-qtd="1" data-id="${p.id}" aria-label="Mais um" ${q >= Math.min(disponivel(p), MAX_POR_PRODUTO) ? 'disabled' : ''}>+</button>
+          <button type="button" data-qtd="1" data-id="${p.id}" aria-label="Mais um" ${pag.passo === 'pagamento' || q >= Math.min(disponivel(p), MAX_POR_PRODUTO) ? 'disabled' : ''}>+</button>
         </div>
       </div>
     </div>`).join('');
 
   const total = totalPedido();
-  const fica = state.saldo - total;
-  $('#saldoAtual').textContent = euros(state.saldo);
-  $('#total').textContent = euros(total);
-  const apos = $('#saldoApos');
-  apos.textContent = euros(fica);
-  apos.classList.toggle('negativo', fica < 0);
-  const erro = $('#cartErro');
   const semIntervalo = !$('#levantamento').value;
-  erro.hidden = fica >= 0 && !semIntervalo;
-  if (fica < 0) erro.textContent = `Faltam ${euros(-fica)} no cartão. Carrega-o na secretaria ou tira alguns produtos.`;
-  else if (semIntervalo) erro.textContent = 'Hoje já não há intervalos abertos para encomendar.';
+  $('#total').textContent = euros(total);
+  $('#totalPagar').textContent = euros(total);
+
+  // Passo 1
+  const erro = $('#cartErro');
+  erro.hidden = !semIntervalo;
+  if (semIntervalo) erro.textContent = 'Hoje já não há intervalos abertos para encomendar.';
+  $('#continuar').disabled = semIntervalo;
+
+  // Passos visíveis
+  const noPagamento = pag.passo === 'pagamento';
+  $('#passoPedido').hidden = noPagamento;
+  $('#passoPagamento').hidden = !noPagamento;
+  if (noPagamento) { $('#pp1').removeAttribute('aria-current'); $('#pp2').setAttribute('aria-current', 'step'); }
+  else { $('#pp2').removeAttribute('aria-current'); $('#pp1').setAttribute('aria-current', 'step'); }
+  $('#pp1').classList.toggle('feito', noPagamento);
+
+  // Passo 2
+  $$('input[name="metodo"]').forEach((r) => { r.checked = r.value === pag.metodo; });
+  $('#metodoSaldoInfo').textContent = `Saldo: ${euros(state.saldo)}${state.saldo < total ? ' (não chega)' : ''}`;
+  if ($('#metodoDetalhe').dataset.metodo !== pag.metodo) desenharDetalheMetodo();
+  if (pag.metodo === 'SALDO') {
+    const apos = $('#saldoApos');
+    if (apos) {
+      $('#saldoAtual').textContent = euros(state.saldo);
+      apos.textContent = euros(state.saldo - total);
+      apos.classList.toggle('negativo', state.saldo < total);
+    }
+  }
+  $('#notaSeguro').textContent = pag.metodo === 'SALDO'
+    ? 'O valor sai logo do saldo do teu cartão de estudante.'
+    : 'Pagamento de demonstração: não é cobrado nenhum valor e os dados não saem do teu browser.';
   const btn = $('#confirmar');
   if (btn.dataset.aPagar !== 'sim') {
-    btn.disabled = fica < 0 || semIntervalo;
-    btn.textContent = `Pagar ${euros(total)} com o cartão`;
+    btn.disabled = semIntervalo;
+    btn.textContent = `Pagar ${euros(total)} com ${METODOS[pag.metodo].curto}`;
   }
 }
 
@@ -550,6 +713,7 @@ function mudarQtd(id, d) {
 const gaveta = () => $('#cartDrawer');
 function abrirPedido() {
   renderLevantamento();
+  pag.passo = 'pedido';
   renderPedido();
   gaveta().classList.add('aberta');
   gaveta().setAttribute('aria-hidden', 'false');
@@ -568,21 +732,53 @@ function fecharPedido() {
   $('#cartBtn').focus({ preventScroll: true });
 }
 
+/* Ecrã de espera enquanto o "banco" confirma (MB WAY, PayPal, cartão – simulado) */
+function esperarConfirmacao(metodo, total) {
+  const textos = {
+    MBWAY: { titulo: 'Confirma no telemóvel', txt: `Abre a app MB WAY e aceita o pagamento de ${euros(total)} para BarEscola.` },
+    PAYPAL: { titulo: 'A ligar ao PayPal', txt: `A confirmar o pagamento de ${euros(total)} na tua conta PayPal.` },
+    CARTAO: { titulo: 'A confirmar com o banco', txt: `Verificação de segurança 3-D Secure para ${euros(total)}.` },
+  }[metodo];
+  const duracao = metodo === 'MBWAY' ? 4000 : 2400;
+  $('#cartFoot').hidden = true;
+  $('#cartItems').innerHTML = `
+    <div class="a-confirmar" role="status" aria-live="polite">
+      <span class="anel" style="--dur:${duracao}ms" aria-hidden="true"></span>
+      <h3>${textos.titulo}</h3>
+      <p>${textos.txt}</p>
+      <small>Pagamento de demonstração: não é cobrado nenhum valor.</small>
+    </div>`;
+  return new Promise((r) => setTimeout(r, duracao));
+}
+
 async function pagar() {
   const total = totalPedido();
   const intervaloId = Number($('#levantamento').value);
-  if (!total || !intervaloId || total > state.saldo) return;
+  if (!total || !intervaloId) return;
+  const problema = validarMetodo();
+  const erro = $('#pagErro');
+  erro.hidden = !problema;
+  erro.textContent = problema;
+  if (problema) return;
+
+  const metodo = pag.metodo;
   const btn = $('#confirmar');
   btn.dataset.aPagar = 'sim';
   btn.disabled = true;
   btn.textContent = 'A pagar…';
   const linhas = Object.entries(state.carrinho).map(([id, q]) => ({ produtoId: Number(id), quantidade: q }));
   try {
-    const { encomenda: enc, saldoRestante } = await api('/encomendas', { method: 'POST', body: { intervaloId, linhas } });
+    if (metodo !== 'SALDO') await esperarConfirmacao(metodo, total);
+    // Só se envia o método: os dados do cartão, do telemóvel ou do PayPal nunca vão para o servidor
+    const { encomenda: enc, saldoRestante } = await api('/encomendas', {
+      method: 'POST', body: { intervaloId, linhas, metodoPagamento: metodo },
+    });
     state.saldo = Number(saldoRestante);
     atualizarSaldo(state.saldo);
     state.carrinho = {};
     guardar();
+    $('#metodoDetalhe').dataset.metodo = '';          // apaga os campos preenchidos
+    pag.passo = 'pedido';
     $('#cartFoot').hidden = true;
     $('#cartItems').innerHTML = `
       <div class="sucesso">
@@ -594,17 +790,19 @@ async function pagar() {
           </div>
           <div class="senha-info">
             <ul>${enc.linhas.map((l) => `<li>${l.quantidade} × ${esc(l.produto)}</li>`).join('')}</ul>
-            <div class="senha-pe"><span>Pago com o cartão</span><strong>${euros(enc.total)}</strong></div>
+            <div class="senha-pe"><span>Pago com ${esc(METODOS[metodo].nome)}</span><strong>${euros(enc.total)}</strong></div>
           </div>
         </div>
-        <p>Diz o número ${enc.id} ao balcão. No cartão ficaram ${euros(state.saldo)}.</p>
+        <p>Diz o número ${enc.id} ao balcão.${metodo === 'SALDO' ? ` No cartão de estudante ficaram ${euros(state.saldo)}.` : ''}</p>
         <a href="senhas.html" class="btn btn-azul">Ver as minhas senhas</a>
       </div>`;
     renderContador();
-    aviso(`Pago. A tua senha é a ${enc.id}.`);
+    aviso(`Pago com ${METODOS[metodo].nome}. A tua senha é a ${enc.id}.`);
     await Promise.all([recarregarProdutos(), carregarEncomendas()]);
   } catch (e) {
     mostrarErro(e);
+    $('#cartFoot').hidden = false;
+    pag.passo = 'pagamento';
     await recarregarProdutos();
   } finally {
     delete btn.dataset.aPagar;
@@ -793,6 +991,10 @@ function ligarEventos() {
     if (b) mudarQtd(Number(b.dataset.id), Number(b.dataset.qtd));
   });
   $('#levantamento').addEventListener('change', renderPedido);
+  $('#continuar').addEventListener('click', () => irParaPasso('pagamento'));
+  $('#voltarPedido').addEventListener('click', () => irParaPasso('pedido'));
+  $$('input[name="metodo"]').forEach((r) => r.addEventListener('change', () => escolherMetodo(r.value)));
+  $('#metodoDetalhe').addEventListener('input', formatarCampoPagamento);
   $('#confirmar').addEventListener('click', pagar);
   $('#esvaziar').addEventListener('click', () => { state.carrinho = {}; guardar(); renderPedido(); renderGrid(); aviso('Pedido esvaziado'); });
 
