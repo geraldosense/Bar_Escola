@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=4">
+  <link rel="stylesheet" href="../css/escolar.css?v=6">
   <script type="module" src="../js/aluno.js?v=5"></script>
 </head>
 <body>
@@ -53,7 +53,15 @@
             <span class="relogio">Agora são <time id="relogio">--:--:--</time></span>
           </div>
         </div>
-        <article class="prato-dia" id="destaque" aria-label="Sugestão do dia"></article>
+        <div class="hero-lado">
+          <figure class="entrega" aria-hidden="true">
+            <picture>
+              <source srcset="../img/entrega-final.png" media="(prefers-reduced-motion: reduce)">
+              <img src="../img/entrega.webp" alt="" width="224" height="192" decoding="async">
+            </picture>
+          </figure>
+          <article class="prato-dia" id="destaque" aria-label="Sugestão do dia"></article>
+        </div>
       </div>
       <div class="wrap">
         <div class="regua" id="regua" role="img"></div>
