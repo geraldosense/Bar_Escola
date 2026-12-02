@@ -99,3 +99,20 @@ $('form-registo').addEventListener('submit', async (ev) => {
     botao.textContent = 'Enviar pedido de conta';
   }
 });
+
+
+// Vindo de "Continuar com Google" sem conta: nome e email já preenchidos (o email é o da conta Google)
+(() => {
+  const p = new URLSearchParams(location.search);
+  if (p.get('google') !== '1') return;
+  if (p.get('nome')) $('nome').value = p.get('nome');
+  if (p.get('email')) { $('email').value = p.get('email'); $('email').readOnly = true; }
+  const info = document.createElement('div');
+  info.className = 'alerta alerta-info';
+  info.textContent = 'A tua conta Google foi reconhecida, mas ainda não tens conta no BarEscola. '
+    + 'Completa o número de aluno, a turma e uma palavra-passe; depois de a direção aprovar, '
+    + 'podes entrar com o Google ou com o email. (google=1)';
+  info.textContent = info.textContent.replace(' (google=1)', '');
+  $('form-registo').before(info);
+  $('numero').focus();
+})();

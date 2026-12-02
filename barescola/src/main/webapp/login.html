@@ -8,7 +8,7 @@
   <title>Entrar | BarEscola</title>
   <link rel="stylesheet" href="/css/app.css?v=6">
   <link rel="stylesheet" href="/css/tema-escolar.css?v=1">
-  <link rel="stylesheet" href="/css/login-escuro.css?v=1">
+  <link rel="stylesheet" href="/css/login-escuro.css?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -45,6 +45,13 @@
       <button class="btn btn-bloco" type="submit">Entrar</button>
     </form>
 
+    <div class="ou" aria-hidden="true"><span>ou</span></div>
+    <div class="google-area">
+      <div id="google-botao" class="google-botao"></div>
+      <button type="button" class="btn btn-bloco btn-google" id="google-indisponivel" hidden>Continuar com Google</button>
+      <p class="erro-entrar" id="google-aviso" role="status" hidden></p>
+    </div>
+
     <p class="troca-conta">Ainda não tens conta? <a href="/registo.html">Pede a tua conta de aluno</a></p>
   </main>
 
@@ -66,8 +73,17 @@
 
   <script>
     const parametros = new URLSearchParams(location.search);
-    if (parametros.has('erro')) {
-      document.getElementById('erro').hidden = false;
+    const caixaErro = document.getElementById('erro');
+    if (parametros.get('erro') === 'google') {
+      caixaErro.textContent = 'Não foi possível entrar com o Google. Tenta outra vez ou entra com o email e a palavra-passe.';
+      caixaErro.hidden = false;
+    } else if (parametros.has('erro')) {
+      caixaErro.hidden = false;
+    }
+    if (parametros.get('google') === 'pendente') {
+      caixaErro.textContent = `O pedido de conta de ${parametros.get('email') || 'este email'} ainda aguarda a aprovação da direção. Depois de aprovado, já podes continuar com o Google.`;
+      caixaErro.classList.add('alerta-info');
+      caixaErro.hidden = false;
     }
     // Vindo da criação de conta: email já preenchido
     const campoEmail = document.getElementById('utilizador');
@@ -102,6 +118,50 @@
       if (mensagem) { ev.preventDefault(); (campoEmail.value.trim() && emailValido(campoEmail.value.trim()) ? campoSenha : campoEmail).focus(); return; }
       campoSenha.type = 'password';   // por segurança, volta a esconder antes de enviar
     });
+
+    // Continuar com Google (Google Identity Services). O token é verificado no servidor.
+    (async () => {
+      const area = document.getElementById('google-botao');
+      const reserva = document.getElementById('google-indisponivel');
+      const aviso = document.getElementById('google-aviso');
+      let cfg = { ativo: false };
+      try { cfg = await (await fetch('/entrar/google', { cache: 'no-store' })).json(); } catch { /* sem ligação */ }
+      if (!cfg.ativo) {
+        reserva.hidden = false;
+        reserva.addEventListener('click', () => {
+          aviso.textContent = 'Entrar com Google ainda não está configurado neste servidor (falta o Client ID do Google).';
+          aviso.hidden = false;
+        });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.onerror = () => { reserva.hidden = false; reserva.disabled = true; aviso.textContent = 'Sem ligação ao Google.'; aviso.hidden = false; };
+      s.onload = () => {
+        google.accounts.id.initialize({
+          client_id: cfg.clientId,
+          ux_mode: 'popup',
+          context: 'signin',
+          callback: (resposta) => {
+            const f = document.createElement('form');
+            f.method = 'post';
+            f.action = '/entrar/google';
+            const c = document.createElement('input');
+            c.type = 'hidden'; c.name = 'credential'; c.value = resposta.credential;
+            f.append(c);
+            document.body.append(f);
+            f.submit();
+          },
+        });
+        google.accounts.id.renderButton(area, {
+          type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill',
+          text: 'continue_with', logo_alignment: 'center', locale: 'pt-PT',
+          width: Math.min(area.clientWidth || 316, 400),
+        });
+      };
+      document.head.append(s);
+    })();
   </script>
 </body>
 </html>

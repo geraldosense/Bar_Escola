@@ -118,14 +118,9 @@
     </auth-constraint>
   </security-constraint>
 
-  <login-config>
-    <auth-method>FORM</auth-method>
-    <realm-name>ApplicationRealm</realm-name>
-    <form-login-config>
-      <form-login-page>/login.html</form-login-page>
-      <form-error-page>/login.html?erro=1</form-error-page>
-    </form-login-config>
-  </login-config>
+  <!-- Autenticação: pt.escola.barescola.seguranca.MecanismoEntrada (Jakarta Security).
+       Aceita email + palavra-passe (POST /j_security_check) e "Continuar com Google" (POST /entrar/google).
+       Os papéis continuam a vir do ApplicationRealm do WildFly. -->
 
   <security-role><role-name>ALUNO</role-name></security-role>
   <security-role><role-name>FUNCIONARIO</role-name></security-role>

@@ -105,3 +105,13 @@
   .login-escuro { padding: 1.5rem .75rem; }
   .login-escuro .cartao { padding: 1.6rem 1.25rem 1.3rem; border-radius: 20px; }
 }
+
+/* "ou" + Continuar com Google */
+.login-escuro .ou { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: #7d8293; font-size: .78rem; }
+.login-escuro .ou::before, .login-escuro .ou::after { content: ""; flex: 1; border-top: 1px solid rgba(255, 255, 255, .10); }
+.login-escuro .google-area { display: grid; gap: .5rem; }
+.login-escuro .google-botao { display: flex; justify-content: center; min-height: 0; }
+.login-escuro .google-botao:empty { display: none; }
+.login-escuro .btn-google { background: linear-gradient(180deg, #232526, #2d2e30); border-color: rgba(255, 255, 255, .08); }
+.login-escuro .btn-google:hover { filter: brightness(1.1); background: linear-gradient(180deg, #232526, #2d2e30); }
+.login-escuro .alerta-info { background: rgba(31, 63, 191, .18); border-color: rgba(120, 150, 255, .35); color: #dbe3ff; }
