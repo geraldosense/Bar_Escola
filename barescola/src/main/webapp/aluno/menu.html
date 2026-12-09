@@ -9,15 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=21">
+  <link rel="stylesheet" href="../css/escolar.css?v=22">
   <script type="module" src="../js/cafe-animacao.js?v=1"></script>
-  <script type="module" src="../js/aluno.js?v=11"></script>
+  <script type="module" src="../js/aluno.js?v=13"></script>
 </head>
 <body>
-  <a class="saltar" href="#menu">Saltar para o menu</a>
+  <a class="saltar" href="#tipos">Saltar para o menu</a>
 
   <header class="topo">
     <div class="wrap topo-in">
+      <button type="button" class="btn-topo btn-menu" id="menuBtn" aria-controls="painelMenu" aria-expanded="false" aria-label="Abrir categorias e filtros" title="Categorias e filtros">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <a href="#inicio" class="marca" title="Voltar ao início"><img src="../img/logo/logo.svg" alt="BarEscola" width="162" height="30"></a>
 
       <div class="topo-acoes">
@@ -40,6 +43,35 @@
     </div>
   </header>
 
+  <!-- Categorias e filtros (abre no botão de menu, à esquerda do logótipo) -->
+  <div class="painel-veu" id="painelVeu" hidden></div>
+  <aside class="painel" id="painelMenu" aria-label="Categorias e filtros" aria-hidden="true" tabindex="-1">
+    <div class="painel-topo">
+      <h2>Menu</h2>
+      <button type="button" class="btn-icone" id="painelFechar" aria-label="Fechar o menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="painel-corpo">
+      <h3 class="painel-rot">Categorias</h3>
+      <nav class="lista-cat" id="catLista" aria-label="Categorias"></nav>
+
+      <details class="filtros" id="filtrosBox" open>
+        <summary>Filtros <span class="n-filtros" id="nFiltros"></span></summary>
+        <fieldset>
+          <legend class="sr">Disponibilidade</legend>
+          <label class="check"><input type="checkbox" id="soDisponiveis"><span>Só o que há agora</span></label>
+          <label class="check"><input type="checkbox" id="soFavoritos"><span>Os meus favoritos</span></label>
+        </fieldset>
+        <div class="preco-max">
+          <label for="precoMax">Até <output id="precoMaxOut">qualquer preço</output></label>
+          <input type="range" id="precoMax" min="0.4" max="4" step="0.1">
+        </div>
+        <button type="button" class="btn-texto" id="limparFiltros">Limpar filtros</button>
+      </details>
+    </div>
+  </aside>
+
   <main>
     <!-- Hero: o próximo intervalo -->
     <section class="hero" id="inicio" aria-labelledby="heroRot">
@@ -49,7 +81,7 @@
           <p class="hero-hora" id="heroHora" aria-live="off">--:--</p>
           <p class="hero-sub" id="heroSub"></p>
           <div class="hero-cta">
-            <a class="btn btn-amarelo" href="#menu">Escolher do menu</a>
+            <a class="btn btn-amarelo" href="#tipos">Escolher do menu</a>
             <span class="estado" id="estado"></span>
             <span class="relogio">Agora são <time id="relogio">--:--:--</time></span>
           </div>
@@ -71,13 +103,17 @@
           <p>Escolhe um tipo para veres só esses produtos no menu.</p>
         </div>
         <div class="tipos-grelha" id="tiposGrelha"></div>
+        <p class="tipos-tudo"><button type="button" class="btn-texto" id="verTudo">Ver o menu completo</button></p>
       </div>
     </section>
 
     <!-- Menu -->
-    <section class="wrap catalogo" id="menu" aria-labelledby="menuTitulo">
+    <section class="wrap catalogo" id="menu" hidden aria-labelledby="menuTitulo">
       <div class="cat-topo">
-        <h2 id="menuTitulo">Menu de hoje</h2>
+        <div class="cat-titulo">
+          <button type="button" class="btn-texto voltar-tipos" id="voltarTipos">Ver todos os tipos</button>
+          <h2 id="menuTitulo">Menu de hoje</h2>
+        </div>
         <form class="procura" role="search" onsubmit="return false">
           <label for="pesquisa" class="sr">Pesquisar no menu</label>
           <svg class="procura-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -105,26 +141,7 @@
         </div>
       </div>
 
-      <div class="chips" id="catChips" aria-label="Categorias"></div>
-
       <div class="cat-corpo">
-        <aside class="lateral">
-          <nav class="lista-cat" id="catLista" aria-label="Categorias"></nav>
-
-          <details class="filtros" id="filtrosBox" open>
-            <summary>Filtros <span class="n-filtros" id="nFiltros"></span></summary>
-            <fieldset>
-              <legend class="sr">Disponibilidade</legend>
-              <label class="check"><input type="checkbox" id="soDisponiveis"><span>Só o que há agora</span></label>
-              <label class="check"><input type="checkbox" id="soFavoritos"><span>Os meus favoritos</span></label>
-            </fieldset>
-            <div class="preco-max">
-              <label for="precoMax">Até <output id="precoMaxOut">qualquer preço</output></label>
-              <input type="range" id="precoMax" min="0.4" max="4" step="0.1">
-            </div>
-            <button type="button" class="btn-texto" id="limparFiltros">Limpar filtros</button>
-          </details>
-        </aside>
 
         <div class="cat-lista">
           <p class="resultado" id="resultInfo" aria-live="polite"></p>

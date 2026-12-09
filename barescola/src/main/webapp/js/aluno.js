@@ -37,7 +37,8 @@ const state = {
   carrinho: store.get('carrinho', {}),          // { produtoId: quantidade }
   favoritos: new Set(store.get('favoritos', [])),
   detalheQtd: 1,
-  destacar: null,                                // senha que acabou de ficar pronta
+  destacar: null,
+  verTudo: false,                                // "Ver o menu completo": mostra a lista sem escolher um tipo                                // senha que acabou de ficar pronta
 };
 const guardar = () => { store.set('carrinho', state.carrinho); store.set('favoritos', [...state.favoritos]); };
 
@@ -365,7 +366,7 @@ function renderTipos() {
       : `${ha.length} de ${lista.length} disponíveis`;
     return `
     <button type="button" class="tipo tipo-${TIPOS[k] ? k : 'outros'}" data-cat="${esc(c)}" aria-pressed="${state.filtros.categoria === c}">
-      <span class="tipo-ic">${icone(c)}</span>
+      <span class="tipo-img">${TIPOS[k] ? `<img src="../img/tipos/${k}.svg?v=1" alt="" width="320" height="200" loading="lazy">` : `<span class="tipo-ic">${icone(c)}</span>`}</span>
       <strong class="tipo-nome">${esc(c)}</strong>
       <span class="tipo-desc">${esc(TIPOS[k] || 'Outros produtos do bar.')}</span>
       <span class="tipo-pe">
@@ -383,7 +384,7 @@ function renderCategorias() {
     <button type="button" class="cat-btn" data-cat="${esc(c.id)}" aria-pressed="${state.filtros.categoria === c.id}">
       ${icone(c.id)}<span>${esc(c.nome)}</span><span class="n">${conta(c.id)}</span>
     </button>`).join('');
-  $('#catChips').innerHTML = todas.map((c) => `
+  if ($('#catChips')) $('#catChips').innerHTML = todas.map((c) => `
     <button type="button" class="chip" data-cat="${esc(c.id)}" aria-pressed="${state.filtros.categoria === c.id}">
       ${icone(c.id)}${esc(c.nome)}
     </button>`).join('');
@@ -412,6 +413,8 @@ function produtosFiltrados() {
   return lista;
 }
 
+/* A lista de produtos só aparece depois de escolher um tipo, pesquisar, filtrar ou pedir o menu completo. */
+const mostrarLista = () => Boolean(state.filtros.categoria || state.filtros.texto.trim() || state.verTudo || nFiltrosAtivos());
 const nFiltrosAtivos = () => { const f = state.filtros; return (f.soDisponiveis ? 1 : 0) + (f.soFavoritos ? 1 : 0) + (f.precoMax != null ? 1 : 0); };
 
 function cartao(p) {
@@ -452,6 +455,7 @@ function cartao(p) {
 
 function renderGrid() {
   const lista = produtosFiltrados();
+  $('#menu').hidden = !mostrarLista();
   const grid = $('#grid');
   grid.innerHTML = lista.map(cartao).join('');
   grid.hidden = !lista.length;
@@ -965,7 +969,8 @@ async function atualizarEu() {
 
 async function recarregarProdutos() {
   state.produtos = await api('/produtos?ativos=true');
-  state.categorias = [...new Set(state.produtos.map((p) => p.categoria))].sort((a, b) => a.localeCompare(b, 'pt'));
+  const pos = (c) => { const i = ORDEM_TIPOS.indexOf(chaveCategoria(c)); return i < 0 ? 99 : i; };
+  state.categorias = [...new Set(state.produtos.map((p) => p.categoria))].sort((a, b) => pos(a) - pos(b) || a.localeCompare(b, 'pt'));
   for (const id of Object.keys(state.carrinho)) {
     const p = produto(id);
     if (!p || !disponivel(p)) delete state.carrinho[id];
@@ -1014,7 +1019,39 @@ function alternarFav(id) {
   if ($('#detalhe').open) renderDetalhe(p);
 }
 
+/* ---------- Painel de categorias e filtros (botão de menu) ---------- */
+function abrirPainel() {
+  const p = $('#painelMenu');
+  p.classList.add('aberto');
+  p.setAttribute('aria-hidden', 'false');
+  $('#painelVeu').hidden = false;
+  $('#menuBtn').setAttribute('aria-expanded', 'true');
+  document.body.classList.add('sem-scroll');
+  setTimeout(() => p.focus(), 60);
+}
+function fecharPainel() {
+  const p = $('#painelMenu');
+  if (!p.classList.contains('aberto')) return;
+  p.classList.remove('aberto');
+  p.setAttribute('aria-hidden', 'true');
+  $('#painelVeu').hidden = true;
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('sem-scroll');
+  $('#menuBtn').focus();
+}
+
 function ligarEventos() {
+  $('#menuBtn').addEventListener('click', abrirPainel);
+  $('#painelFechar').addEventListener('click', fecharPainel);
+  $('#painelVeu').addEventListener('click', fecharPainel);
+  $('#verTudo').addEventListener('click', () => {
+    state.verTudo = true; state.filtros.categoria = ''; renderGrid();
+    $('#menu').scrollIntoView({ block: 'start' });
+  });
+  $('#voltarTipos').addEventListener('click', () => {
+    state.verTudo = false; limparFiltros();
+    $('#tipos').scrollIntoView({ block: 'start' });
+  });
   $('#pesquisa').addEventListener('input', debounce((e) => { state.filtros.texto = e.target.value; renderGrid(); }));
   $('#campoPesquisa').addEventListener('change', (e) => { state.filtros.campo = e.target.value; renderGrid(); });
   $('#ordem').addEventListener('change', (e) => { state.filtros.ordem = e.target.value; renderGrid(); });
@@ -1034,9 +1071,11 @@ function ligarEventos() {
     const cat = t.closest('[data-cat]');
     if (cat) {
       state.filtros.categoria = cat.dataset.cat;
+      if (!cat.dataset.cat) state.verTudo = true;
       renderGrid();
       if (cat.classList.contains('chip')) cat.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       if (cat.classList.contains('tipo')) $('#menu').scrollIntoView({ block: 'start' });
+      if (cat.closest('#painelMenu')) { fecharPainel(); $('#menu').scrollIntoView({ block: 'start' }); }
       return;
     }
     const fav = t.closest('[data-fav]');
@@ -1087,11 +1126,11 @@ function ligarEventos() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#pesquisa').focus(); }
-    if (e.key === 'Escape') { fecharPedido(); $$('details.utilizador[open]').forEach((d) => d.removeAttribute('open')); }
+    if (e.key === 'Escape') { fecharPainel(); fecharPedido(); $$('details.utilizador[open]').forEach((d) => d.removeAttribute('open')); }
   });
 
   const mq = matchMedia('(max-width: 959px)');
-  const ajustar = () => { $('#filtrosBox').open = !mq.matches; };
+  const ajustar = () => { $('#filtrosBox').open = true; };
   ajustar();
   mq.addEventListener?.('change', ajustar);
 
