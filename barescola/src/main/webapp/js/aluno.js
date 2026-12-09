@@ -91,6 +91,11 @@ const intervalos = () => state.intervalos.map((i) => {
    4. ÍCONES E FOTOGRAFIAS
    ======================================================= */
 const ICONES = {
+  cafetaria: '<path d="M5 9.5h11v4A5.5 5.5 0 0 1 10.5 19h0A5.5 5.5 0 0 1 5 13.5Z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5h-2"/><path d="M3 21.5h15"/><path d="M8.5 3c-.9 1 .9 2 0 3.3M12.5 3c-.9 1 .9 2 0 3.3"/>',
+  refrigerantes: '<path d="M7.5 6.5c0-1.1.9-2 2-2h5c1.1 0 2 .9 2 2v13c0 1.1-.9 2-2 2h-5a2 2 0 0 1-2-2Z"/><path d="M9.5 4.5V3h5v1.5"/><path d="M7.5 9h9M7.5 17h9"/><path d="M11 13h2"/>',
+  sumos: '<path d="M5.5 8h13l-1.6 12.2a1.5 1.5 0 0 1-1.5 1.3H8.6a1.5 1.5 0 0 1-1.5-1.3Z"/><path d="M13 8l2.6-5.5H18"/><path d="M6.2 13h11.6"/>',
+  lacteos: '<path d="M7 9 9 4.5h6L17 9v11.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M7 9h10"/><path d="M9 4.5 10.6 9"/><rect x="9.8" y="13" width="4.4" height="4.5" rx=".6"/>',
+  salgados: '<path d="M3.5 16a8.5 8.5 0 0 1 17 0Z"/><path d="M6.5 16c.4-1.3 1-1.9 1.8-1.9M10.8 16c.4-1.3 1-1.9 1.8-1.9M15 16c.4-1.3 1-1.9 1.8-1.9"/><path d="M5 19.5h14"/>',
   bebidas: '<path d="M4 9h12v4.5a5.5 5.5 0 0 1-5.5 5.5h-1A5.5 5.5 0 0 1 4 13.5Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5v2.5M12 3.5v2.5"/><path d="M3 21.5h14"/>',
   sandes: '<path d="M3 18.5h18L12 5Z"/><path d="M6.2 14.5h11.6"/><path d="M8.6 11h6.8"/>',
   fruta: '<path d="M12 8c-2-1.6-7.5-1.2-7.5 4.5 0 4.2 3 8.5 5 8.5 1 0 1.6-.5 2.5-.5s1.5.5 2.5.5c2 0 5-4.3 5-8.5C19.5 6.8 14 6.4 12 8Z"/><path d="M12 8c0-2.3 1.2-4.2 3.5-5"/>',
@@ -105,11 +110,11 @@ const FECHAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M
 
 /* Fotografias reais (Wikimedia Commons – ver creditos.html): cópia local → original → ilustração SVG */
 const PALAVRAS = [
-  ['frango', 'frango'], ['pao de queijo', 'pao-queijo'], ['leite', 'leite-chocolate'], ['agua', 'agua'], ['sumo', 'sumo'],
+  ['empada', 'produto'], ['galao', 'cafe'], ['meia de leite', 'cafe'], ['leite simples', 'produto'], ['frango', 'frango'], ['pao de queijo', 'pao-queijo'], ['leite', 'leite-chocolate'], ['agua', 'agua'], ['sumo', 'sumo'],
   ['cafe', 'cafe'], ['tosta', 'tosta'], ['sandes', 'sandes'], ['maca', 'maca'], ['banana', 'banana'],
   ['croissant', 'croissant'], ['rissol', 'rissol'], ['salgad', 'rissol'],
 ];
-const POR_CATEGORIA = { bebidas: 'bebida', sandes: 'sandes', fruta: 'maca', bolos: 'croissant' };
+const POR_CATEGORIA = { bebidas: 'bebida', sumos: 'bebida', refrigerantes: 'bebida', sandes: 'sandes' };
 const FOTOS = {
   agua: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Evian_Label-Free_Bottle.jpg/500px-Evian_Label-Free_Bottle.jpg',
   sumo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Orange_juice_1_edit1.jpg/500px-Orange_juice_1_edit1.jpg',
@@ -330,6 +335,45 @@ function renderDestaque() {
       <button class="btn-add" data-add="${p.id}">Adicionar</button>
       <button type="button" class="btn-texto" data-open="${p.id}">Ver detalhes</button>
     </div>`;
+}
+
+/* ---------- Tipos de produto (cartões a seguir ao hero) ---------- */
+const TIPOS = {
+  cafetaria: 'Café, galão e outras bebidas quentes.',
+  refrigerantes: 'Latas frescas, ice tea e água com gás.',
+  sumos: 'Água, sumo natural e néctares.',
+  lacteos: 'Leite, leite com chocolate e iogurtes.',
+  sandes: 'Sandes feitas no dia e tostas quentes.',
+  salgados: 'Rissóis, croquetes, empadas e folhados.',
+  bolos: 'Croissants, pastéis de nata e queques.',
+  fruta: 'Fruta da época e salada de fruta.',
+};
+const ORDEM_TIPOS = Object.keys(TIPOS);
+
+function renderTipos() {
+  const el = $('#tiposGrelha');
+  if (!el) return;
+  const pos = (c) => { const i = ORDEM_TIPOS.indexOf(chaveCategoria(c)); return i < 0 ? 99 : i; };
+  const cats = [...state.categorias].sort((a, b) => pos(a) - pos(b) || a.localeCompare(b, 'pt'));
+  el.innerHTML = cats.map((c) => {
+    const k = chaveCategoria(c);
+    const lista = state.produtos.filter((p) => p.categoria === c);
+    const ha = lista.filter((p) => disponivel(p) > 0);
+    const desde = ha.length ? Math.min(...ha.map((p) => Number(p.preco))) : null;
+    const quantos = ha.length === lista.length
+      ? `${lista.length} ${lista.length === 1 ? 'produto' : 'produtos'}`
+      : `${ha.length} de ${lista.length} disponíveis`;
+    return `
+    <button type="button" class="tipo tipo-${TIPOS[k] ? k : 'outros'}" data-cat="${esc(c)}" aria-pressed="${state.filtros.categoria === c}">
+      <span class="tipo-ic">${icone(c)}</span>
+      <strong class="tipo-nome">${esc(c)}</strong>
+      <span class="tipo-desc">${esc(TIPOS[k] || 'Outros produtos do bar.')}</span>
+      <span class="tipo-pe">
+        <span>${ha.length ? quantos : 'Esgotado por agora'}</span>
+        ${desde != null ? `<span>desde <strong>${euros(desde)}</strong></span>` : ''}
+      </span>
+    </button>`;
+  }).join('');
 }
 
 function renderCategorias() {
@@ -929,6 +973,7 @@ async function recarregarProdutos() {
   }
   guardar();
   renderCategorias();
+  renderTipos();
   renderGrid();
   renderDestaque();
   renderContador();
@@ -991,6 +1036,7 @@ function ligarEventos() {
       state.filtros.categoria = cat.dataset.cat;
       renderGrid();
       if (cat.classList.contains('chip')) cat.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      if (cat.classList.contains('tipo')) $('#menu').scrollIntoView({ block: 'start' });
       return;
     }
     const fav = t.closest('[data-fav]');

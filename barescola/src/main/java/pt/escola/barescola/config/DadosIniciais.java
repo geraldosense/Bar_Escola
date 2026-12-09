@@ -34,6 +34,7 @@ public class DadosIniciais {
         if (categorias == 0) {
             carregarExemplos();
         }
+        acertarCatalogo();
         acertarIntervalos();
     }
 
@@ -60,43 +61,59 @@ public class DadosIniciais {
         LOG.info("Horário dos intervalos acertado (" + HorarioEscolar.INTERVALOS.size() + " intervalos).");
     }
 
+    /**
+     * Organiza os produtos pelos tipos de {@link CatalogoEscolar} (cafetaria, refrigerantes, fruta...).
+     * Corre uma só vez: se a primeira categoria do catálogo já existe, não mexe em nada, para respeitar
+     * o que o gestor tenha alterado depois. As categorias antigas são renomeadas, os produtos que já
+     * existem mudam de categoria (mantendo preço e stock) e os que faltam são criados.
+     */
+    private void acertarCatalogo() {
+        String marca = CatalogoEscolar.TIPOS.get(0).nome();
+        if (categoriaChamada(List.of(marca)) != null) {
+            return;
+        }
+        int novos = 0;
+        for (CatalogoEscolar.Tipo tipo : CatalogoEscolar.TIPOS) {
+            List<String> nomes = new ArrayList<>(tipo.nomesAntigos());
+            nomes.add(0, tipo.nome());
+            Categoria cat = categoriaChamada(nomes);
+            if (cat == null) {
+                cat = new Categoria(tipo.nome());
+                em.persist(cat);
+            } else {
+                cat.setNome(tipo.nome());
+            }
+            for (CatalogoEscolar.Item item : tipo.produtos()) {
+                Produto p = produtoChamado(item.nome());
+                if (p == null) {
+                    em.persist(new Produto(item.nome(), new BigDecimal(item.preco()), item.stock(), cat));
+                    novos++;
+                } else {
+                    p.setCategoria(cat);
+                }
+            }
+        }
+        LOG.info("Catálogo organizado em " + CatalogoEscolar.TIPOS.size() + " tipos (" + novos + " produtos novos).");
+    }
+
+    private Categoria categoriaChamada(List<String> nomes) {
+        return em.createQuery("SELECT c FROM Categoria c WHERE c.nome IN :nomes", Categoria.class)
+                .setParameter("nomes", nomes)
+                .getResultStream().findFirst().orElse(null);
+    }
+
+    private Produto produtoChamado(String nome) {
+        return em.createQuery("SELECT p FROM Produto p WHERE p.nome = :nome", Produto.class)
+                .setParameter("nome", nome)
+                .getResultStream().findFirst().orElse(null);
+    }
+
+    /** Alunos de exemplo; os produtos e categorias vêm de {@link #acertarCatalogo()}. */
     private void carregarExemplos() {
         LOG.info("BD vazia: a carregar dados de exemplo do BarEscola...");
-
-        Categoria bebidas = categoria("Bebidas");
-        Categoria sandes = categoria("Sandes");
-        Categoria fruta = categoria("Fruta");
-        Categoria bolos = categoria("Bolos e salgados");
-
-        produto("Água 50 cl", "0.60", 40, bebidas);
-        produto("Sumo de laranja natural", "1.20", 15, bebidas);
-        produto("Leite com chocolate", "0.80", 25, bebidas);
-        produto("Café", "0.55", 100, bebidas);
-        produto("Sandes de fiambre", "1.30", 20, sandes);
-        produto("Sandes mista", "1.60", 18, sandes);
-        produto("Tosta mista", "1.90", 12, sandes);
-        produto("Sandes de frango", "2.10", 1, sandes);     // stock 1 → bom para demonstrar a RN2
-        produto("Maçã", "0.40", 30, fruta);
-        produto("Banana", "0.40", 0, fruta);                // esgotado → aparece "indisponível"
-        produto("Croissant simples", "0.90", 15, bolos);
-        produto("Pão de queijo", "0.70", 25, bolos);
-        produto("Rissol de carne", "1.10", 10, bolos);
-
         em.persist(new Aluno(1001, "Ana Silva", "10A", "aluno1@barescola.pt", new BigDecimal("15.00")));
         em.persist(new Aluno(1002, "Bruno Costa", "11B", "aluno2@barescola.pt", new BigDecimal("2.00")));
         em.persist(new Aluno(1003, "Carla Mendes", "12C", "aluno3@barescola.pt", new BigDecimal("8.50")));
-
-
         LOG.info("Dados de exemplo carregados.");
-    }
-
-    private Categoria categoria(String nome) {
-        Categoria c = new Categoria(nome);
-        em.persist(c);
-        return c;
-    }
-
-    private void produto(String nome, String preco, int stock, Categoria categoria) {
-        em.persist(new Produto(nome, new BigDecimal(preco), stock, categoria));
     }
 }
