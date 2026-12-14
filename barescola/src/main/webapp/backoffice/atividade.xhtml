@@ -1,0 +1,64 @@
+<ui:composition template="/WEB-INF/templates/backoffice.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+
+  <ui:define name="titulo">Atividade</ui:define>
+
+  <ui:define name="conteudo">
+    <style>
+      .selo-nivel { display:inline-block; padding:.1rem .5rem; border-radius:999px; font-size:.75rem; font-weight:700; }
+      .selo-INFO { background:#e7ebfb; color:#1f3fbf; }
+      .selo-AVISO { background:#fff1cf; color:#7a5200; }
+      .selo-ALERTA { background:#fbe1dc; color:#a42a16; }
+      .cat { font-size:.78rem; font-weight:650; color:#4a5373; }
+      .atividade td { vertical-align: top; }
+      .atividade .detalhe-col { max-width: 420px; }
+      .kpis-6 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    </style>
+    <div class="cabecalho-pagina">
+      <div>
+        <h1>Atividade</h1>
+        <p>Eventos das encomendas (tópico JMS), alertas de stock (fila JMS), segurança e serviços SOAP.</p>
+      </div>
+      <h:form id="filtro" style="display:flex;gap:.5rem;align-items:end;flex-wrap:wrap">
+        <div>
+          <h:outputLabel for="categoria" value="Mostrar"/>
+          <h:selectOneMenu id="categoria" value="#{atividadeBean.categoria}">
+            <f:selectItem itemValue="" itemLabel="Tudo"/>
+            <f:selectItem itemValue="ENCOMENDA" itemLabel="Encomendas (JMS)"/>
+            <f:selectItem itemValue="STOCK" itemLabel="Stock (JMS)"/>
+            <f:selectItem itemValue="SEGURANCA" itemLabel="Segurança"/>
+            <f:selectItem itemValue="SOAP" itemLabel="SOAP"/>
+          </h:selectOneMenu>
+        </div>
+        <h:commandButton value="Atualizar" action="#{atividadeBean.atualizar}" styleClass="btn"/>
+      </h:form>
+    </div>
+
+    <div class="kpis kpis-6">
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.encomendas}</div><div class="rotulo">Encomendas nas últimas 24 h</div></div>
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.alertasStock}</div><div class="rotulo">Alertas de stock</div></div>
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.entradasFalhadas}</div><div class="rotulo">Entradas falhadas</div></div>
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.bloqueios}</div><div class="rotulo">Contas bloqueadas</div></div>
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.outroSite}</div><div class="rotulo">Pedidos de outro site</div></div>
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.carregamentosSoap}</div><div class="rotulo">Carregamentos por SOAP</div></div>
+    </div>
+
+    <section class="cartao">
+      <h2>Últimos 200 registos</h2>
+      <h:panelGroup rendered="#{empty atividadeBean.registos}">
+        <p class="vazio-grande">Ainda não há registos.</p>
+      </h:panelGroup>
+      <h:dataTable value="#{atividadeBean.registos}" var="r" styleClass="atividade"
+                   rendered="#{not empty atividadeBean.registos}">
+        <h:column><f:facet name="header">Quando</f:facet>#{atividadeBean.hora(r)}</h:column>
+        <h:column><f:facet name="header">Nível</f:facet><span class="selo-nivel selo-#{r.nivel}">#{r.nivel}</span></h:column>
+        <h:column><f:facet name="header">Evento</f:facet><span class="cat">#{r.categoria}</span><br/><strong>#{r.evento}</strong></h:column>
+        <h:column><f:facet name="header">Quem</f:facet>#{empty r.utilizador ? '–' : r.utilizador}</h:column>
+        <h:column><f:facet name="header">Detalhe</f:facet><div class="detalhe-col">#{r.detalhe}</div></h:column>
+        <h:column><f:facet name="header">IP</f:facet>#{empty r.ip ? '–' : r.ip}</h:column>
+      </h:dataTable>
+    </section>
+  </ui:define>
+</ui:composition>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cadeia de handlers dos serviços SOAP do BarEscola (@HandlerChain(file = "handlers.xml")) -->
+<handler-chains xmlns="https://jakarta.ee/xml/ns/jakartaee">
+  <handler-chain>
+    <handler>
+      <handler-name>RegistoSoap</handler-name>
+      <handler-class>pt.escola.barescola.soap.RegistoSoapHandler</handler-class>
+    </handler>
+  </handler-chain>
+</handler-chains>

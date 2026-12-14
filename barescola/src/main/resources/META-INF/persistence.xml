@@ -16,6 +16,7 @@
     <class>pt.escola.barescola.model.Encomenda</class>
     <class>pt.escola.barescola.model.LinhaEncomenda</class>
     <class>pt.escola.barescola.model.PedidoConta</class>
+    <class>pt.escola.barescola.model.RegistoAtividade</class>
     <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
     <validation-mode>CALLBACK</validation-mode>

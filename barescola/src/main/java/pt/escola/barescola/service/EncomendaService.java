@@ -29,6 +29,7 @@ import pt.escola.barescola.dto.EncomendaDTO;
 import pt.escola.barescola.dto.LinhaPedidoDTO;
 import pt.escola.barescola.dto.PagamentoDTO;
 import pt.escola.barescola.jms.CozinhaProducer;
+import pt.escola.barescola.jms.EventosProducer;
 import pt.escola.barescola.model.Aluno;
 import pt.escola.barescola.model.Encomenda;
 import pt.escola.barescola.model.EstadoEncomenda;
@@ -79,6 +80,10 @@ public class EncomendaService {
 
     @EJB
     private CozinhaProducer cozinha;
+
+    /** Tópico de eventos das encomendas e fila de stock baixo (JMS). */
+    @EJB
+    private EventosProducer eventosJms;
 
     // ------------------------------------------------------------------ ALUNO
 
@@ -138,7 +143,9 @@ public class EncomendaService {
             if (!produto.temStock(linha.getQuantidade())) {
                 throw new StockInsuficienteException(produto.getNome(), produto.getStock());
             }
+            int stockAntes = produto.getStock();
             produto.baixarStock(linha.getQuantidade());
+            eventosJms.verificarStock(produto, stockAntes);
         }
 
         em.persist(encomenda);
@@ -146,6 +153,7 @@ public class EncomendaService {
 
         // Etapa 8 – envia para a fila da cozinha (JMS). A mensagem só é entregue se a transação fizer commit.
         cozinha.enviar(encomenda.getId(), atrasoAteFecho(encomenda));
+        eventosJms.encomenda("CRIADA", encomenda, null);
         eventos.fire(new EncomendaAlteradaEvent(encomenda.getId(), aluno.getEmail(), encomenda.getEstado()));
 
         LOG.info(() -> "Encomenda #" + encomenda.getId() + " paga por " + aluno.getEmail() + " (" + total + " €, "
@@ -232,7 +240,9 @@ public class EncomendaService {
             if (!produto.temStock(linha.getQuantidade())) {
                 throw new StockInsuficienteException(produto.getNome(), produto.getStock());
             }
+            int stockAntes = produto.getStock();
             produto.baixarStock(linha.getQuantidade());
+            eventosJms.verificarStock(produto, stockAntes);
         }
 
         BigDecimal totalAntigo = encomenda.getTotal();
@@ -259,6 +269,7 @@ public class EncomendaService {
         if (mudouIntervalo) {
             cozinha.enviar(id, atrasoAteFecho(encomenda));   // a cozinha passa a pegar nele no fecho do intervalo novo
         }
+        eventosJms.encomenda("EDITADA", encomenda, "Diferença " + diferenca + " €" + (mudouIntervalo ? ", passou para " + novo.getNome() : ""));
         eventos.fire(new EncomendaAlteradaEvent(id, aluno.getEmail(), encomenda.getEstado()));
         LOG.info(() -> "Encomenda #" + id + " editada por " + aluno.getEmail() + " (diferença " + diferenca + " €)");
         return new PagamentoDTO(EncomendaDTO.from(encomenda), aluno.getSaldo());
@@ -282,6 +293,7 @@ public class EncomendaService {
             linha.getProduto().reporStock(linha.getQuantidade());
         }
 
+        eventosJms.encomenda("CANCELADA", encomenda, null);
         eventos.fire(new EncomendaAlteradaEvent(id, encomenda.getAluno().getEmail(), EstadoEncomenda.CANCELADA));
         LOG.info(() -> "Encomenda #" + id + " cancelada; repostos " + encomenda.getTotal() + " €");
         return EncomendaDTO.from(encomenda);
@@ -360,6 +372,7 @@ public class EncomendaService {
 
         for (Encomenda e : prontas) {
             e.marcarEntregaAutomatica();
+            eventosJms.encomenda("ENTREGUE_AUTOMATICA", e, "Não foi levantada: fecho do dia");
             LOG.warning(() -> "Fecho do dia: encomenda #" + e.getId() + " de " + e.getAluno().getNome()
                     + " não foi levantada → ENTREGUE (registo automático)");
             eventos.fire(new EncomendaAlteradaEvent(e.getId(), e.getAluno().getEmail(), EstadoEncomenda.ENTREGUE));
@@ -376,6 +389,7 @@ public class EncomendaService {
                     "Não é possível passar de " + encomenda.getEstado() + " para " + novo + ".");
         }
         encomenda.mudarEstado(novo);
+        eventosJms.encomenda(novo.name(), encomenda, null);
         eventos.fire(new EncomendaAlteradaEvent(encomenda.getId(), encomenda.getAluno().getEmail(), novo));
     }
 

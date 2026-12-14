@@ -1,0 +1,9 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://soap.barescola.escola.pt/">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <b:estadoSenha>
+      <senha>14</senha>
+      <numeroCartao>1001</numeroCartao>
+    </b:estadoSenha>
+  </soapenv:Body>
+</soapenv:Envelope>

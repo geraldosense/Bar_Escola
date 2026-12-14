@@ -33,6 +33,11 @@
     <session-timeout>30</session-timeout>
     <cookie-config>
       <http-only>true</http-only>
+      <!-- SameSite=Lax: o cookie de sessão não vai em pedidos POST feitos a partir de outros sites (CSRF) -->
+      <attribute>
+        <attribute-name>SameSite</attribute-name>
+        <attribute-value>Lax</attribute-value>
+      </attribute>
       <!-- Em produção (HTTPS) ativar: <secure>true</secure> -->
     </cookie-config>
     <tracking-mode>COOKIE</tracking-mode>
@@ -77,6 +82,18 @@
     </web-resource-collection>
     <auth-constraint>
       <role-name>FUNCIONARIO</role-name>
+      <role-name>GESTOR</role-name>
+    </auth-constraint>
+  </security-constraint>
+
+  <!-- SOAP da secretaria (carregar cartões): HTTP Basic com o papel GESTOR – ver MecanismoEntrada -->
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>SoapSecretaria</web-resource-name>
+      <url-pattern>/SecretariaWS</url-pattern>
+      <url-pattern>/SecretariaWS/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint>
       <role-name>GESTOR</role-name>
     </auth-constraint>
   </security-constraint>

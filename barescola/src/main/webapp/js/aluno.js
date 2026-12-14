@@ -1061,6 +1061,7 @@ function fecharPainel() {
 }
 
 function ligarEventos() {
+  $('.procura').addEventListener('submit', (e) => e.preventDefault());
   $('#menuBtn').addEventListener('click', abrirPainel);
   $('#painelFechar').addEventListener('click', fecharPainel);
   $('#painelVeu').addEventListener('click', fecharPainel);

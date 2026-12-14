@@ -20,6 +20,7 @@
       <a href="#{request.contextPath}/backoffice/produtos.xhtml" aria-current="#{view.viewId eq '/backoffice/produtos.xhtml' ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Produtos e stock</span></a>
       <a href="#{request.contextPath}/backoffice/vendas.xhtml" aria-current="#{view.viewId eq '/backoffice/vendas.xhtml' ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Vendas</span></a>
       <a href="#{request.contextPath}/backoffice/saldos.xhtml" aria-current="#{view.viewId eq '/backoffice/saldos.xhtml' ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg><span>Saldos</span></a>
+      <a href="#{request.contextPath}/backoffice/atividade.xhtml" aria-current="#{view.viewId eq '/backoffice/atividade.xhtml' ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Atividade</span></a>
       <a href="#{request.contextPath}/balcao/fila.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-2-6H5z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Balcão</span></a>
       <h:panelGroup rendered="#{request.isUserInRole('DIRECAO')}"><a href="#{request.contextPath}/backoffice/contas.xhtml" aria-current="#{view.viewId eq '/backoffice/contas.xhtml' ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11l2 2 4-4"/></svg><span>Contas</span><h:outputText value="#{contasBean.numeroPendentes}" styleClass="contador-pendentes" rendered="#{contasBean.numeroPendentes gt 0}"/></a></h:panelGroup>
     </nav>
@@ -41,7 +42,7 @@
       </div>
       <div class="faixa-titulo">
         <h1>Gestão do <em>bar</em></h1>
-        <p>Produtos e stock, vendas do dia, saldos dos cartões e contas novas.</p>
+        <p>Produtos e stock, vendas do dia, saldos dos cartões, atividade e contas novas.</p>
       </div>
     </header>
 

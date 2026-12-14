@@ -1,0 +1,12 @@
+<!-- SecretariaWS: precisa de autenticação HTTP Basic com uma conta GESTOR
+     (no SoapUI: separador "Auth" → Basic → gestor@barescola.pt / Gestor#2026) -->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://soap.barescola.escola.pt/">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <b:carregarSaldo>
+      <numeroCartao>1002</numeroCartao>
+      <valor>5.00</valor>
+      <referencia>REC-2026-001</referencia>
+    </b:carregarSaldo>
+  </soapenv:Body>
+</soapenv:Envelope>
