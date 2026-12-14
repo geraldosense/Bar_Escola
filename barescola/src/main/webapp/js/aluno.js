@@ -135,6 +135,9 @@ const FOTO_EXATA = {
   'bolo de arroz': 'bolo-arroz', 'croissant simples': 'croissant', 'pastel de nata': 'pastel-nata', queque: 'queque',
   'cha de limao': 'cha-limao', 'chocolate quente': 'chocolate-quente', galao: 'galao', 'meia de leite': 'meia-de-leite',
   banana: 'banana', laranja: 'laranja', pera: 'pera', 'salada de fruta': 'salada-fruta', 'agua 50 cl': 'agua-luso',
+  croquete: 'croquete', 'empada de frango': 'empada', 'folhado misto': 'folhado-misto', 'pao de queijo': 'pao-queijo-2',
+  'rissol de carne': 'rissol-2', 'pao com manteiga': 'pao-manteiga', 'sandes de queijo': 'sandes-queijo', 'tosta mista': 'tosta-mista',
+  'ice tea de pessego 33 cl': 'ice-tea', 'refrigerante de cola 33 cl': 'cola', 'refrigerante de laranja 33 cl': 'laranja-lata',
 };
 function foto(p) {
   const nome = norm(p.nome);
