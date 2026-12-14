@@ -107,6 +107,22 @@ public class Encomenda {
         total = total.add(linha.getSubtotal());
     }
 
+    /**
+     * Edição pelo aluno: o pedido passa a ter estas linhas (as antigas são apagadas, orphanRemoval)
+     * e o total é recalculado.
+     */
+    public void substituirLinhas(List<LinhaEncomenda> novas) {
+        linhas.clear();
+        total = BigDecimal.ZERO;
+        novas.forEach(this::adicionarLinha);
+        this.dataAtualizacao = LocalDateTime.now();
+    }
+
+    public void mudarIntervalo(Intervalo intervalo) {
+        this.intervalo = intervalo;
+        this.dataAtualizacao = LocalDateTime.now();
+    }
+
     /** Muda o estado validando a transição (ver {@link EstadoEncomenda#podeMudarPara}). */
     public void mudarEstado(EstadoEncomenda novo) {
         if (!estado.podeMudarPara(novo)) {

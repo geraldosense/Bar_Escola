@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=24">
-  <script type="module" src="../js/senhas.js?v=2"></script>
+  <link rel="stylesheet" href="../css/escolar.css?v=26">
+  <script type="module" src="../js/senhas.js?v=4"></script>
 </head>
 <body>
   <a class="saltar" href="#senhas">Saltar para as senhas</a>
@@ -127,6 +127,50 @@
       </div>
     </div>
   </footer>
+
+  <!-- Editar um pedido -->
+  <dialog class="dlg dlg-editar" id="dlgEditar" aria-labelledby="edTitulo">
+    <div class="dlg-topo">
+      <h2 id="edTitulo">Editar a senha</h2>
+      <button type="button" class="btn-icone" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="dlg-corpo">
+      <label class="campo">
+        <span>Levantar no</span>
+        <select id="edIntervalo"></select>
+      </label>
+      <h3 class="ed-rot">Produtos</h3>
+      <ul class="ed-linhas" id="edLinhas"></ul>
+      <label class="campo">
+        <span>Juntar outro produto</span>
+        <select id="edJuntar"></select>
+      </label>
+      <dl class="ed-contas">
+        <div><dt>Antes</dt><dd id="edAntes">–</dd></div>
+        <div class="ed-total"><dt>Novo total</dt><dd id="edDepois">–</dd></div>
+      </dl>
+      <p class="ed-dif" id="edDiferenca" aria-live="polite"></p>
+      <p class="erro" id="edErro" role="alert" hidden></p>
+    </div>
+    <div class="dlg-pe">
+      <button type="button" class="btn-texto" data-fechar>Cancelar</button>
+      <button type="button" class="btn btn-azul" id="edGuardar" disabled>Guardar alterações</button>
+    </div>
+  </dialog>
+
+  <!-- Eliminar um pedido -->
+  <dialog class="dlg dlg-eliminar" id="dlgEliminar" aria-labelledby="elimTitulo" aria-describedby="elimTexto">
+    <div class="dlg-corpo">
+      <span class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></svg></span>
+      <h2 id="elimTitulo">Eliminar a senha?</h2>
+      <p id="elimTexto"></p>
+      <p class="dlg-nota">A senha fica no histórico como cancelada.</p>
+    </div>
+    <div class="dlg-pe">
+      <button type="button" class="btn-texto" data-fechar>Manter pedido</button>
+      <button type="button" class="btn btn-perigo" id="elimConfirmar">Eliminar pedido</button>
+    </div>
+  </dialog>
 
   <div class="aviso" id="toast" role="status" aria-live="polite"></div>
 </body>

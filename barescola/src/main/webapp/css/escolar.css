@@ -1054,3 +1054,85 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
   .bil-selo { top: .5rem; left: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .bilhete, .bilhete:hover { transition: none; transform: none; } }
+
+/* =========================================================
+   Senhas: editar e eliminar pedidos
+   ========================================================= */
+.senha-acoes { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .75rem; }
+.btn-editar, .senha-acoes .btn-cancelar {
+  display: inline-flex; align-items: center; gap: .4rem; height: 38px; padding: 0 .95rem;
+  border-radius: 999px; font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer;
+}
+.btn-editar { border: 0; background: var(--azul); color: #fff; }
+.btn-editar:hover { background: var(--azul-escuro); }
+.senha-acoes .btn-cancelar { border: 1.5px solid #efc4bc; background: var(--papel); color: var(--vermelho); }
+.senha-acoes .btn-cancelar:hover { background: #fbe7e3; }
+.senha-acoes svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.senha-dica { font-size: .78rem; color: var(--tinta-3); margin-top: .5rem; }
+
+.dlg {
+  width: min(520px, 100% - 2rem); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 16px;
+  background: var(--papel); color: var(--tinta); box-shadow: 0 30px 80px -20px rgba(8, 20, 70, .45);
+}
+.dlg[open] { display: flex; flex-direction: column; }
+.dlg::backdrop { background: rgba(15, 26, 61, .55); }
+.dlg-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--linha); }
+.dlg-topo h2 { font-size: 1.35rem; }
+.dlg-corpo { padding: 1.1rem 1.25rem; overflow-y: auto; display: grid; gap: .9rem; }
+.dlg-pe { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; padding: .9rem 1.25rem 1.1rem; border-top: 1px solid var(--linha); background: var(--fundo); }
+.dlg .campo { display: grid; gap: .3rem; font-size: .85rem; color: var(--tinta-2); }
+.dlg .campo select { width: 100%; }
+.ed-rot { font-size: .85rem; font-weight: 650; color: var(--tinta-2); margin-bottom: -.4rem; }
+.ed-linhas { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linha); border-radius: 12px; }
+.ed-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.2rem 34px; align-items: center; gap: .6rem; padding: .65rem .75rem; }
+.ed-linha + .ed-linha { border-top: 1px solid var(--linha); }
+.ed-prod { display: grid; line-height: 1.25; }
+.ed-prod small { color: var(--tinta-3); font-size: .78rem; }
+.ed-qtd { display: inline-flex; align-items: center; border: 1.5px solid var(--linha); border-radius: 999px; overflow: hidden; }
+.ed-qtd button { width: 32px; height: 32px; border: 0; background: none; font: inherit; font-size: 1.1rem; cursor: pointer; color: var(--azul); }
+.ed-qtd button:hover:not(:disabled) { background: var(--azul-claro); }
+.ed-qtd button:disabled { color: var(--tinta-3); cursor: not-allowed; }
+.ed-qtd output { min-width: 1.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ed-sub { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ed-tirar { width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--tinta-3); cursor: pointer; display: grid; place-items: center; }
+.ed-tirar:hover { background: #fbe7e3; color: var(--vermelho); }
+.ed-tirar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ed-vazio { padding: .9rem; color: var(--tinta-2); font-size: .9rem; }
+.ed-contas { margin: 0; display: grid; gap: .3rem; }
+.ed-contas div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.ed-contas dt { color: var(--tinta-2); }
+.ed-contas dd { margin: 0; }
+.ed-total { font-size: 1.15rem; font-weight: 750; }
+.ed-total dt { color: var(--tinta); }
+.ed-dif { font-size: .9rem; padding: .55rem .75rem; border-radius: 10px; background: var(--fundo); color: var(--tinta-2); }
+.ed-dif.paga { background: var(--senha-claro); color: #6b4c00; }
+.ed-dif.recebe { background: #e5f4ea; color: #1c6b3a; }
+.dlg-eliminar { width: min(420px, 100% - 2rem); text-align: center; }
+.dlg-eliminar .dlg-corpo { justify-items: center; padding-top: 1.6rem; gap: .6rem; }
+.dlg-eliminar h2 { font-size: 1.35rem; }
+.dlg-eliminar p { color: var(--tinta-2); }
+.dlg-nota { font-size: .82rem; color: var(--tinta-3) !important; }
+.dlg-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fbe7e3; color: var(--vermelho); }
+.dlg-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dlg-eliminar .dlg-pe { justify-content: center; }
+.btn-perigo { background: var(--vermelho); color: #fff; }
+.btn-perigo:hover { background: #a82b17; }
+@media (max-width: 479px) {
+  .dlg { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .ed-linha { grid-template-columns: minmax(0, 1fr) auto 34px; }
+  .ed-sub { display: none; }
+}
+
+/* =========================================================
+   Vista própria da lista de produtos (depois de escolher um tipo)
+   ========================================================= */
+body.vista-lista .hero, body.vista-lista #tipos, body.vista-lista #horario { display: none; }
+body.vista-lista .catalogo { padding-top: clamp(1.5rem, 3vw, 2.25rem); min-height: 70vh; }
+#menuTitulo:focus { outline: none; }
+.voltar-tipos {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem .35rem .55rem; margin-bottom: .35rem;
+  border: 1.5px solid var(--linha); border-radius: 999px; background: var(--papel); color: var(--tinta);
+  font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer;
+}
+.voltar-tipos:hover { border-color: var(--azul); color: var(--azul); }
+.voltar-tipos svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

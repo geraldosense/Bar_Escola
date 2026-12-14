@@ -9,6 +9,7 @@ import jakarta.ejb.EJB;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import pt.escola.barescola.config.Papeis;
 import pt.escola.barescola.dto.CriarEncomendaDTO;
+import pt.escola.barescola.dto.EditarEncomendaDTO;
 import pt.escola.barescola.dto.EncomendaDTO;
 import pt.escola.barescola.dto.MudarEstadoDTO;
 import pt.escola.barescola.dto.PagamentoDTO;
@@ -68,6 +70,25 @@ public class EncomendaResource {
     @Path("{id}/cancelar")
     @RolesAllowed(Papeis.ALUNO)
     public EncomendaDTO cancelar(@PathParam("id") Long id) {
+        return encomendas.cancelar(id);
+    }
+
+    /** Editar um pedido ainda não começado (quantidades, produtos, intervalo). */
+    @PUT
+    @Path("{id}")
+    @RolesAllowed(Papeis.ALUNO)
+    public PagamentoDTO editar(@PathParam("id") Long id, @Valid @NotNull EditarEncomendaDTO corpo) {
+        return encomendas.editar(id, corpo);
+    }
+
+    /**
+     * Eliminar um pedido: o registo fica como CANCELADA (para as vendas e o histórico continuarem certos)
+     * e o saldo e o stock voltam (RN4). Igual a POST /{id}/cancelar.
+     */
+    @DELETE
+    @Path("{id}")
+    @RolesAllowed(Papeis.ALUNO)
+    public EncomendaDTO eliminar(@PathParam("id") Long id) {
         return encomendas.cancelar(id);
     }
 

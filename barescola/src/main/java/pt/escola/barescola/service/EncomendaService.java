@@ -1,7 +1,10 @@
 package pt.escola.barescola.service;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.logging.Logger;
@@ -21,6 +24,7 @@ import jakarta.persistence.PersistenceContext;
 import pt.escola.barescola.config.Papeis;
 import pt.escola.barescola.config.Relogio;
 import pt.escola.barescola.dto.CriarEncomendaDTO;
+import pt.escola.barescola.dto.EditarEncomendaDTO;
 import pt.escola.barescola.dto.EncomendaDTO;
 import pt.escola.barescola.dto.LinhaPedidoDTO;
 import pt.escola.barescola.dto.PagamentoDTO;
@@ -51,6 +55,7 @@ import pt.escola.barescola.service.exception.StockInsuficienteException;
  *   <li>RN2 – só se encomenda se houver stock; o stock desce ao pagar → {@link #pagar}</li>
  *   <li>RN3 – encomendas fecham 15 min antes do intervalo → {@link #pagar}</li>
  *   <li>RN4 – só se cancela em PAGA; saldo e stock repostos → {@link #cancelar}</li>
+ *   <li>Editar – enquanto PAGA e antes do fecho do intervalo; acerta saldo e stock → {@link #editar}</li>
  *   <li>RN5 – no fim do dia, PRONTA passa a ENTREGUE → {@link #fecharDia} (chamado pelo timer)</li>
  * </ul>
  */
@@ -140,7 +145,7 @@ public class EncomendaService {
         em.flush(); // obtém o id antes de enviar para a fila
 
         // Etapa 8 – envia para a fila da cozinha (JMS). A mensagem só é entregue se a transação fizer commit.
-        cozinha.enviar(encomenda.getId());
+        cozinha.enviar(encomenda.getId(), atrasoAteFecho(encomenda));
         eventos.fire(new EncomendaAlteradaEvent(encomenda.getId(), aluno.getEmail(), encomenda.getEstado()));
 
         LOG.info(() -> "Encomenda #" + encomenda.getId() + " paga por " + aluno.getEmail() + " (" + total + " €, "
@@ -156,6 +161,107 @@ public class EncomendaService {
                 .getResultList().stream()
                 .map(EncomendaDTO::from)
                 .toList();
+    }
+
+    /**
+     * Editar um pedido (CRUD – update): o aluno muda as quantidades, tira ou junta produtos e/ou muda o intervalo.
+     *
+     * <p>Só enquanto o pedido está PAGA e antes de fecharem as encomendas do intervalo (RN3), para o bar e para
+     * o intervalo novo. Repõe o stock antigo, baixa o novo (RN2) e acerta a diferença no saldo (RN1): paga mais
+     * se o pedido ficou mais caro, recebe a diferença se ficou mais barato. Qualquer falha desfaz tudo.</p>
+     */
+    @RolesAllowed(Papeis.ALUNO)
+    public PagamentoDTO editar(Long id, EditarEncomendaDTO pedido) {
+        if (pedido == null || pedido.linhas() == null || pedido.linhas().isEmpty()) {
+            throw new DadosInvalidosException("O pedido tem de ter pelo menos um produto. Para o tirar todo, elimina o pedido.");
+        }
+        Encomenda encomenda = encontrar(id, LockModeType.PESSIMISTIC_WRITE);
+        verificarDono(encomenda);
+        if (encomenda.getEstado() != EstadoEncomenda.PAGA) {
+            throw new EstadoInvalidoException("Este pedido já está " + encomenda.getEstado().name().toLowerCase().replace('_', ' ')
+                    + " e já não pode ser alterado.");
+        }
+        Aluno aluno = encomenda.getAluno();
+        em.lock(aluno, LockModeType.PESSIMISTIC_WRITE);
+
+        Intervalo atual = encomenda.getIntervalo();
+        Intervalo novo = em.find(Intervalo.class, pedido.intervaloId());
+        if (novo == null || !novo.isAtivo()) {
+            throw new NaoEncontradoException("Intervalo", pedido.intervaloId());
+        }
+        if (!relogio.modoDemo()) {
+            if (!atual.aceitaEncomendas(relogio.horaAtual())) {
+                throw new EncomendasFechadasException(atual.getNome(), atual.getHoraFechoEncomendas());
+            }
+            if (!novo.aceitaEncomendas(relogio.horaAtual())) {
+                throw new EncomendasFechadasException(novo.getNome(), novo.getHoraFechoEncomendas());
+            }
+        }
+
+        // 1) devolver o stock do pedido como estava
+        List<Long> antes = new ArrayList<>();
+        for (LinhaEncomenda linha : encomenda.getLinhas()) {
+            Produto produto = linha.getProduto();
+            em.lock(produto, LockModeType.PESSIMISTIC_WRITE);
+            produto.reporStock(linha.getQuantidade());
+            antes.add(produto.getId());
+        }
+
+        // 2) montar as linhas novas
+        List<LinhaEncomenda> novas = new ArrayList<>();
+        for (LinhaPedidoDTO linha : pedido.linhas()) {
+            Produto produto = em.find(Produto.class, linha.produtoId(), LockModeType.PESSIMISTIC_WRITE);
+            if (produto == null) {
+                throw new NaoEncontradoException("Produto", linha.produtoId());
+            }
+            if (!produto.isAtivo() && !antes.contains(produto.getId())) {
+                throw new DadosInvalidosException("O produto \"" + produto.getNome() + "\" já não está à venda.");
+            }
+            if (linha.quantidade() < 1) {
+                throw new DadosInvalidosException("Quantidade inválida para \"" + produto.getNome() + "\".");
+            }
+            if (novas.stream().anyMatch(l -> l.getProduto().getId().equals(produto.getId()))) {
+                throw new DadosInvalidosException("O produto \"" + produto.getNome() + "\" aparece repetido.");
+            }
+            novas.add(new LinhaEncomenda(produto, linha.quantidade()));
+        }
+
+        // 3) RN2 – stock para o pedido novo
+        for (LinhaEncomenda linha : novas) {
+            Produto produto = linha.getProduto();
+            if (!produto.temStock(linha.getQuantidade())) {
+                throw new StockInsuficienteException(produto.getNome(), produto.getStock());
+            }
+            produto.baixarStock(linha.getQuantidade());
+        }
+
+        BigDecimal totalAntigo = encomenda.getTotal();
+        encomenda.substituirLinhas(novas);
+        boolean mudouIntervalo = !novo.getId().equals(atual.getId());
+        if (mudouIntervalo) {
+            encomenda.mudarIntervalo(novo);
+        }
+
+        // 4) RN1 – acertar a diferença no saldo (os outros métodos de pagamento são simulados)
+        BigDecimal diferenca = encomenda.getTotal().subtract(totalAntigo);
+        if (encomenda.getMetodoPagamento().usaSaldo()) {
+            if (diferenca.signum() > 0) {
+                if (!aluno.temSaldoPara(diferenca)) {
+                    throw new SaldoInsuficienteException(aluno.getSaldo(), diferenca);
+                }
+                aluno.debitar(diferenca);
+            } else if (diferenca.signum() < 0) {
+                aluno.creditar(diferenca.negate());
+            }
+        }
+        em.flush();
+
+        if (mudouIntervalo) {
+            cozinha.enviar(id, atrasoAteFecho(encomenda));   // a cozinha passa a pegar nele no fecho do intervalo novo
+        }
+        eventos.fire(new EncomendaAlteradaEvent(id, aluno.getEmail(), encomenda.getEstado()));
+        LOG.info(() -> "Encomenda #" + id + " editada por " + aluno.getEmail() + " (diferença " + diferenca + " €)");
+        return new PagamentoDTO(EncomendaDTO.from(encomenda), aluno.getSaldo());
     }
 
     /** RN4 – cancelar enquanto PAGA; repõe saldo e stock. Um aluno só cancela as suas. */
@@ -231,6 +337,11 @@ public class EncomendaService {
             LOG.info(() -> "Cozinha: encomenda #" + id + " ignorada (inexistente ou já não está PAGA)");
             return;
         }
+        if (atrasoAteFecho(encomenda) > 1_000) {
+            // mensagem antiga de um pedido que mudou para um intervalo mais tarde: chega outra no fecho certo
+            LOG.info(() -> "Cozinha: encomenda #" + id + " ainda aceita alterações; fica para o fecho do intervalo");
+            return;
+        }
         aplicarEstado(encomenda, EstadoEncomenda.EM_PREPARACAO);
         LOG.info(() -> "Cozinha: encomenda #" + id + " → EM_PREPARACAO");
     }
@@ -266,6 +377,18 @@ public class EncomendaService {
         }
         encomenda.mudarEstado(novo);
         eventos.fire(new EncomendaAlteradaEvent(encomenda.getId(), encomenda.getAluno().getEmail(), novo));
+    }
+
+    /**
+     * Quanto falta para fecharem as encomendas do intervalo deste pedido (em ms). Até lá o aluno pode
+     * editar ou cancelar; depois a cozinha começa a preparar. No modo demonstração é sempre 0.
+     */
+    private long atrasoAteFecho(Encomenda encomenda) {
+        if (relogio.modoDemo()) {
+            return 0;
+        }
+        LocalDateTime fecho = encomenda.getDataHora().toLocalDate().atTime(encomenda.getIntervalo().getHoraFechoEncomendas());
+        return Math.max(0, Duration.between(relogio.agora(), fecho).toMillis());
     }
 
     private Encomenda encontrar(Long id, LockModeType lock) {

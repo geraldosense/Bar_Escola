@@ -134,7 +134,7 @@ const FOTOS = {
 const FOTO_EXATA = {
   'bolo de arroz': 'bolo-arroz', 'croissant simples': 'croissant', 'pastel de nata': 'pastel-nata', queque: 'queque',
   'cha de limao': 'cha-limao', 'chocolate quente': 'chocolate-quente', galao: 'galao', 'meia de leite': 'meia-de-leite',
-  banana: 'banana', laranja: 'laranja', pera: 'pera', 'salada de fruta': 'salada-fruta',
+  banana: 'banana', laranja: 'laranja', pera: 'pera', 'salada de fruta': 'salada-fruta', 'agua 50 cl': 'agua-luso',
 };
 function foto(p) {
   const nome = norm(p.nome);
@@ -462,6 +462,7 @@ function cartao(p) {
 function renderGrid() {
   const lista = produtosFiltrados();
   $('#menu').hidden = !mostrarLista();
+  document.body.classList.toggle('vista-lista', mostrarLista());
   const grid = $('#grid');
   grid.innerHTML = lista.map(cartao).join('');
   grid.hidden = !lista.length;
@@ -1025,6 +1026,19 @@ function alternarFav(id) {
   if ($('#detalhe').open) renderDetalhe(p);
 }
 
+/* ---------- Vista da lista: os produtos de um tipo abrem numa vista própria ---------- */
+function entrarLista() {
+  if (!history.state?.lista) history.pushState({ lista: true }, '', '#menu');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  $('#menuTitulo').focus?.({ preventScroll: true });
+}
+function sairLista() {
+  state.verTudo = false;
+  limparFiltros();
+  if (location.hash === '#menu') history.replaceState(null, '', '#tipos');
+  $('#tipos').scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
 /* ---------- Painel de categorias e filtros (botão de menu) ---------- */
 function abrirPainel() {
   const p = $('#painelMenu');
@@ -1052,11 +1066,14 @@ function ligarEventos() {
   $('#painelVeu').addEventListener('click', fecharPainel);
   $('#verTudo').addEventListener('click', () => {
     state.verTudo = true; state.filtros.categoria = ''; renderGrid();
-    $('#menu').scrollIntoView({ block: 'start' });
+    entrarLista();
   });
   $('#voltarTipos').addEventListener('click', () => {
-    state.verTudo = false; limparFiltros();
-    $('#tipos').scrollIntoView({ block: 'start' });
+    if (history.state?.lista) history.back();       // o popstate trata do resto
+    else sairLista();
+  });
+  window.addEventListener('popstate', () => {
+    if (!history.state?.lista && document.body.classList.contains('vista-lista')) sairLista();
   });
   $('#pesquisa').addEventListener('input', debounce((e) => { state.filtros.texto = e.target.value; renderGrid(); }));
   $('#campoPesquisa').addEventListener('change', (e) => { state.filtros.campo = e.target.value; renderGrid(); });
@@ -1080,8 +1097,8 @@ function ligarEventos() {
       if (!cat.dataset.cat) state.verTudo = true;
       renderGrid();
       if (cat.classList.contains('chip')) cat.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-      if (cat.classList.contains('tipo')) $('#menu').scrollIntoView({ block: 'start' });
-      if (cat.closest('#painelMenu')) { fecharPainel(); $('#menu').scrollIntoView({ block: 'start' }); }
+      if (cat.classList.contains('tipo')) entrarLista();
+      if (cat.closest('#painelMenu')) { fecharPainel(); entrarLista(); }
       return;
     }
     const fav = t.closest('[data-fav]');

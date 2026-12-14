@@ -34,7 +34,16 @@ public class CozinhaProducer {
     private Queue fila;
 
     public void enviar(Long encomendaId) {
+        enviar(encomendaId, 0);
+    }
+
+    /**
+     * Envia com atraso: a mensagem só chega à cozinha daqui a {@code atrasoMs} milissegundos
+     * (entrega agendada do JMS 2.0). Assim o aluno pode editar ou cancelar até as encomendas fecharem.
+     */
+    public void enviar(Long encomendaId, long atrasoMs) {
         jms.createProducer()
+                .setDeliveryDelay(Math.max(0, atrasoMs))
                 .setProperty("tipo", "NOVA_ENCOMENDA")
                 .send(fila, String.valueOf(encomendaId));
     }
