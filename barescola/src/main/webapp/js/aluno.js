@@ -366,7 +366,7 @@ function renderTipos() {
       : `${ha.length} de ${lista.length} disponíveis`;
     return `
     <button type="button" class="tipo tipo-${TIPOS[k] ? k : 'outros'}" data-cat="${esc(c)}" aria-pressed="${state.filtros.categoria === c}">
-      <span class="tipo-img">${TIPOS[k] ? `<img src="../img/tipos/${k}.svg?v=1" alt="" width="320" height="200" loading="lazy">` : `<span class="tipo-ic">${icone(c)}</span>`}</span>
+      <span class="tipo-img">${TIPOS[k] ? `<img src="../img/tipos/${k}.jpg?v=2" alt="" width="800" height="500" loading="lazy">` : `<span class="tipo-ic">${icone(c)}</span>`}</span>
       <strong class="tipo-nome">${esc(c)}</strong>
       <span class="tipo-desc">${esc(TIPOS[k] || 'Outros produtos do bar.')}</span>
       <span class="tipo-pe">
