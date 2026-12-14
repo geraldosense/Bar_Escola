@@ -994,3 +994,63 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
   .rodape-grelha { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .rodape-base-in { flex-direction: column; align-items: flex-start; }
 }
+
+/* =========================================================
+   Cartões de produto do menu (fotografia grande, informação arrumada)
+   ========================================================= */
+.grelha { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.bilhete {
+  border-radius: 14px; border-color: #e1e4ec; box-shadow: 0 1px 2px rgba(15, 26, 61, .05);
+  transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+.bilhete:hover { border-color: #ccd1df; box-shadow: 0 20px 36px -24px rgba(15, 26, 61, .5); transform: translateY(-2px); }
+.bil-media { position: relative; }
+.bil-media .bil-foto { aspect-ratio: 4 / 3; background: #f6f3ee; }
+.bil-media .fav {
+  position: absolute; top: .65rem; right: .65rem; margin: 0; width: 36px; height: 36px;
+  background: rgba(255, 255, 255, .95); box-shadow: 0 2px 10px rgba(15, 26, 61, .16); color: var(--tinta-2);
+}
+.bil-media .fav:hover { background: #fff; color: var(--vermelho); }
+.bil-media .fav[aria-pressed="true"] { color: var(--vermelho); }
+.bil-selo {
+  position: absolute; top: .75rem; left: .75rem; padding: .22rem .6rem; border-radius: 999px;
+  background: var(--vermelho); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .01em;
+  box-shadow: 0 2px 8px rgba(15, 26, 61, .2);
+}
+.bil-selo-esgotado { background: var(--tinta); }
+
+.bilhete .bil-corpo { padding: 1rem 1.05rem 1.05rem; gap: .25rem; }
+.bil-cat { font-size: .78rem; font-weight: 650; color: var(--azul); }
+.bilhete .bil-nome { font-size: 1.1rem; line-height: 1.25; min-height: 2.5em; display: flex; align-items: flex-start; }
+.bil-disp { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--tinta-3); }
+.bil-disp::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2e9a57; flex: none; }
+.bil-disp.pouco { color: #9a5800; }
+.bil-disp.pouco::before { background: #e48c00; }
+.bil-disp.nao::before { background: var(--tinta-3); }
+
+.bilhete .bil-pe {
+  margin-top: auto; padding: .9rem 0 0; border-top: 1px solid #eceef3;
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+}
+.bilhete .bil-disp { margin-bottom: .9rem; }
+.bilhete .preco { font-size: 1.6rem; }
+.bilhete .btn-add { height: 40px; padding: 0 1.05rem 0 .85rem; border-radius: 999px; gap: .35rem; }
+.bilhete .btn-add svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.bilhete .btn-add .qtd { border-radius: 999px; padding: 0 .45rem; }
+.bilhete .esgotado-txt { font-size: .85rem; }
+.bilhete.esgotado .bil-corpo { opacity: 1; }
+.bilhete.esgotado .bil-nome, .bilhete.esgotado .preco { opacity: .55; }
+.bilhete.esgotado .bil-foto img { filter: grayscale(.85); opacity: .6; }
+
+@media (max-width: 479px) {
+  .grelha { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .bilhete .bil-corpo { padding: .75rem .75rem .8rem; }
+  .bilhete .bil-nome { font-size: .98rem; }
+  .bil-disp { font-size: .74rem; }
+  .bilhete .bil-pe { flex-direction: column; align-items: stretch; gap: .55rem; }
+  .bilhete .preco { font-size: 1.4rem; }
+  .bilhete .btn-add { justify-content: center; }
+  .bil-media .fav { width: 32px; height: 32px; top: .45rem; right: .45rem; }
+  .bil-selo { top: .5rem; left: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bilhete, .bilhete:hover { transition: none; transform: none; } }

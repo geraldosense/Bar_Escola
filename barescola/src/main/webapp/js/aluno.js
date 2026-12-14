@@ -134,7 +134,7 @@ const FOTOS = {
 const FOTO_EXATA = {
   'bolo de arroz': 'bolo-arroz', 'croissant simples': 'croissant', 'pastel de nata': 'pastel-nata', queque: 'queque',
   'cha de limao': 'cha-limao', 'chocolate quente': 'chocolate-quente', galao: 'galao', 'meia de leite': 'meia-de-leite',
-  banana: 'banana', laranja: 'laranja', pera: 'pera',
+  banana: 'banana', laranja: 'laranja', pera: 'pera', 'salada de fruta': 'salada-fruta',
 };
 function foto(p) {
   const nome = norm(p.nome);
@@ -431,31 +431,30 @@ function cartao(p) {
   const termo = state.filtros.texto.trim();
   const realNome = ['todos', 'nome'].includes(state.filtros.campo) ? termo : '';
   const realCat = ['todos', 'categoria'].includes(state.filtros.campo) ? termo : '';
-  const stockTxt = s && s <= 3 ? `Restam ${s}` : '';
   const limite = Math.min(s, MAX_POR_PRODUTO);
+  const MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   let acao;
-  if (!s) acao = '<span class="esgotado-txt">Esgotado</span>';
+  if (!s) acao = '<span class="esgotado-txt">Indisponível</span>';
   else if (q >= limite) acao = `<button class="btn-add" disabled>No pedido <span class="qtd">${q}</span></button>`;
-  else acao = `<button class="btn-add" data-add="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido">Adicionar${q ? ` <span class="qtd">${q}</span>` : ''}</button>`;
+  else acao = `<button class="btn-add" data-add="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido">${q ? `No pedido <span class="qtd">${q}</span>` : `${MAIS}Adicionar`}</button>`;
+  const selo = !s ? '<span class="bil-selo bil-selo-esgotado">Esgotado</span>'
+    : s <= 3 ? `<span class="bil-selo">${s === 1 ? 'Só resta 1' : `Restam ${s}`}</span>` : '';
+  const disp = !s ? ['nao', 'Sem stock hoje'] : s <= 3 ? ['pouco', 'Últimas unidades'] : ['', `Disponível, ${s} em stock`];
   return `
     <article class="bilhete ${s ? '' : 'esgotado'}">
-      <button type="button" class="bil-foto" data-open="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)}</button>
-      <div class="bil-corpo">
-        <div class="bil-topo">
-          <span class="bil-ic">${icone(p.categoria)}</span>
-          ${stockTxt ? `<span class="bil-stock">${stockTxt}</span>` : ''}
-          <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Tirar dos' : 'Pôr nos'} favoritos: ${esc(p.nome)}">${CORACAO}</button>
-        </div>
-        <h3 class="bil-nome"><button data-open="${p.id}">${realcar(p.nome, realNome)}</button></h3>
-        <p class="bil-ing">${realcar(p.categoria, realCat)}</p>
-        <ul class="bil-meta">
-          <li>${s ? `${s} em stock` : 'Sem stock hoje'}</li>
-        </ul>
+      <div class="bil-media">
+        <button type="button" class="bil-foto" data-open="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)}</button>
+        ${selo}
+        <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Tirar dos' : 'Pôr nos'} favoritos: ${esc(p.nome)}">${CORACAO}</button>
       </div>
-      <div class="bil-corte" aria-hidden="true"></div>
-      <div class="bil-pe">
-        <span class="preco">${euros(p.preco)}</span>
-        ${acao}
+      <div class="bil-corpo">
+        <p class="bil-cat">${realcar(p.categoria, realCat)}</p>
+        <h3 class="bil-nome"><button data-open="${p.id}">${realcar(p.nome, realNome)}</button></h3>
+        <p class="bil-disp ${disp[0]}">${disp[1]}</p>
+        <div class="bil-pe">
+          <span class="preco">${euros(p.preco)}</span>
+          ${acao}
+        </div>
       </div>
     </article>`;
 }
