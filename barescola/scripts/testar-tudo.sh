@@ -45,7 +45,7 @@ entrar() { # entrar EMAIL SENHA FICHEIRO_COOKIES
 }
 
 LINHA_INICIAL=0
-[[ -f "$LOG" ]] && LINHA_INICIAL=$(wc -l < "$LOG")
+[[ -f "$LOG" ]] && LINHA_INICIAL=$(wc -l < "$LOG" | tr -d " ")   # o wc do macOS põe espaços antes do número
 no_log() { # espera até 15 s que o padrão apareça no log do WildFly
   [[ -f "$LOG" ]] || return 2
   for _ in $(seq 1 15); do
