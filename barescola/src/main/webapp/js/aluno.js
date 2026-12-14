@@ -130,8 +130,15 @@ const FOTOS = {
   'pao-queijo': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Pao_de_queijo_brasil.jpg/500px-Pao_de_queijo_brasil.jpg',
   rissol: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Risole2.jpg/500px-Risole2.jpg',
 };
+/* Fotografias escolhidas para produtos concretos (nome exato → img/fotos/<ficheiro>.jpg) */
+const FOTO_EXATA = {
+  'bolo de arroz': 'bolo-arroz', 'croissant simples': 'croissant', 'pastel de nata': 'pastel-nata', queque: 'queque',
+  'cha de limao': 'cha-limao', 'chocolate quente': 'chocolate-quente', galao: 'galao', 'meia de leite': 'meia-de-leite',
+  banana: 'banana', laranja: 'laranja', pera: 'pera',
+};
 function foto(p) {
   const nome = norm(p.nome);
+  if (FOTO_EXATA[nome]) return `<img src="../img/fotos/${FOTO_EXATA[nome]}.jpg?v=2" alt="" loading="lazy" width="400" height="225">`;
   const achada = PALAVRAS.find(([k]) => nome.includes(k));
   const chave = achada ? achada[1] : (POR_CATEGORIA[chaveCategoria(p.categoria)] ?? 'produto');
   const svg = `../img/produtos/${chave}.svg`;
