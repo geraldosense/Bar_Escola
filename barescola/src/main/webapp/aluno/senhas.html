@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/escolar.css?v=15">
+  <link rel="stylesheet" href="../css/escolar.css?v=24">
   <script type="module" src="../js/senhas.js?v=2"></script>
 </head>
 <body>
@@ -77,9 +77,54 @@
   </main>
 
   <footer class="rodape">
-    <div class="wrap rodape-in">
-      <p>BarEscola <span id="ano"></span></p>
-      <p>Podes cancelar enquanto a senha estiver paga; o valor volta logo para o cartão.</p>
+    <div class="wrap rodape-grelha">
+      <div class="rodape-marca">
+        <a href="menu.html#inicio" class="rodape-logo"><img src="../img/logo/logo-branco.svg" alt="BarEscola" width="162" height="30"></a>
+        <p>O bar da escola no teu telemóvel: escolhes na aula, pagas com o cartão de estudante e levantas no intervalo, sem filas.</p>
+        <ul class="rodape-pag" aria-label="Formas de pagamento aceites">
+          <li class="pag-texto">Cartão de estudante</li>
+          <li><img src="../img/pagamentos/mbway.png?v=1" alt="MB WAY" height="20"></li>
+          <li><img src="../img/pagamentos/paypal.png?v=1" alt="PayPal" height="20"></li>
+          <li><img src="../img/pagamentos/mastercard.png?v=1" alt="Mastercard" height="20"></li>
+        </ul>
+      </div>
+
+      <nav class="rodape-col" aria-labelledby="rodBar">
+        <h2 id="rodBar">O bar</h2>
+        <ul>
+          <li><a href="menu.html#tipos">Menu de hoje</a></li>
+          <li><a href="senhas.html">As minhas senhas</a></li>
+          <li><a href="menu.html#horario">Horário e intervalos</a></li>
+          <li><a href="../creditos.html">Créditos das fotografias</a></li>
+        </ul>
+      </nav>
+
+      <div class="rodape-col">
+        <h2>Horário</h2>
+        <dl class="rodape-horas">
+          <div><dt>Segunda a sexta</dt><dd>08:30 – 17:30</dd></div>
+          <div><dt>Fim de semana</dt><dd>Fechado</dd></div>
+          <div><dt>Interrupções letivas</dt><dd>08:30 – 14:00</dd></div>
+        </dl>
+        <p class="rodape-aviso">As encomendas fecham 15 minutos antes de cada intervalo.</p>
+      </div>
+
+      <div class="rodape-col">
+        <h2>Ajuda</h2>
+        <ul class="rodape-ajuda">
+          <li><strong>Problema com uma senha?</strong> Fala com o funcionário no balcão do bar.</li>
+          <li><strong>Saldo do cartão?</strong> Carrega-o na secretaria da escola.</li>
+          <li><strong>Outras dúvidas:</strong> <a href="mailto:bar@barescola.pt">bar@barescola.pt</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rodape-base">
+      <div class="wrap rodape-base-in">
+        <p>© <span id="ano"></span> BarEscola. Projeto escolar da UFCD 10791.</p>
+        <p class="rodape-nota">Podes cancelar enquanto a senha estiver paga; o valor volta logo para o cartão.</p>
+        <a href="#" class="rodape-topo">Voltar ao topo</a>
+      </div>
     </div>
   </footer>
 

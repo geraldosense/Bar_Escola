@@ -953,3 +953,44 @@ button.bil-foto { border: 0; padding: 0; width: 100%; cursor: pointer; }
 .painel .lista-cat { display: grid; }
 .painel .filtros { border: 0; border-top: 1px solid var(--linha); border-radius: 0; background: none; padding: 1rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .painel, .painel.aberto, .tipo-img img { transition: none; } }
+
+/* =========================================================
+   Rodapé
+   ========================================================= */
+.rodape { border-top: 0; padding: 0; margin-top: 3rem; background: var(--azul-escuro); color: rgba(255, 255, 255, .78); font-size: .93rem; }
+.rodape a { color: #fff; text-decoration: none; }
+.rodape a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rodape :focus-visible { outline-color: var(--senha); }
+.rodape-grelha {
+  display: grid; gap: 2.25rem 2.5rem; padding: clamp(2.5rem, 5vw, 3.5rem) 0 2.5rem;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+}
+.rodape-logo img { display: block; height: 30px; width: auto; }
+.rodape-marca p { margin: 1rem 0 1.25rem; max-width: 36ch; line-height: 1.55; }
+.rodape-pag { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.rodape-pag li {
+  height: 32px; padding: 0 .6rem; display: grid; place-items: center;
+  background: #fff; border-radius: 6px;
+}
+.rodape-pag img { display: block; height: 20px; width: auto; max-width: 64px; object-fit: contain; }
+.rodape-pag .pag-texto { background: var(--senha); color: var(--tinta); font-size: .78rem; font-weight: 700; }
+.rodape-col h2 { font-size: 1rem; font-stretch: 100%; letter-spacing: 0; color: #fff; margin-bottom: .9rem; }
+.rodape-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.rodape-horas { margin: 0; display: grid; gap: .45rem; }
+.rodape-horas div { display: flex; justify-content: space-between; gap: 1rem; max-width: 300px; }
+.rodape-horas dd { margin: 0; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rodape-aviso { margin-top: .9rem; font-size: .85rem; color: rgba(255, 255, 255, .62); }
+.rodape-ajuda { line-height: 1.45; }
+.rodape-ajuda strong { color: #fff; font-weight: 650; }
+.rodape-base { border-top: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .14); font-size: .84rem; }
+.rodape-base-in { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; padding: 1rem 0 1.15rem; }
+.rodape-nota { flex: 1; color: rgba(255, 255, 255, .6); }
+.rodape-topo { font-weight: 650; }
+@media (max-width: 1099px) {
+  .rodape-grelha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rodape-marca { grid-column: 1 / -1; }
+}
+@media (max-width: 559px) {
+  .rodape-grelha { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .rodape-base-in { flex-direction: column; align-items: flex-start; }
+}
