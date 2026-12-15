@@ -42,7 +42,8 @@ public class VendasBean implements Serializable {
     /** Demonstração da RN5 sem esperar pelas 23:30. */
     public void executarFechoDia() {
         int n = encomendaService.fecharDia(data);
-        Mensagens.info(n + " encomenda(s) PRONTA passaram a ENTREGUE (registo no log do servidor).");
+        Mensagens.info(n == 0 ? "Não havia senhas prontas por levantar neste dia."
+                : n + (n == 1 ? " senha pronta foi dada como entregue." : " senhas prontas foram dadas como entregues."));
         consultar();
     }
 

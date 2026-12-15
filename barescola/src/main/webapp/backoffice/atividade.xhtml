@@ -19,17 +19,17 @@
     <div class="cabecalho-pagina">
       <div>
         <h1>Atividade</h1>
-        <p>Eventos das encomendas (tópico JMS), alertas de stock (fila JMS), segurança e serviços SOAP.</p>
+        <p>O que se passou no bar: encomendas, alertas de stock, entradas nas contas e carregamentos da secretaria.</p>
       </div>
       <h:form id="filtro" style="display:flex;gap:.5rem;align-items:end;flex-wrap:wrap">
         <div>
           <h:outputLabel for="categoria" value="Mostrar"/>
           <h:selectOneMenu id="categoria" value="#{atividadeBean.categoria}">
             <f:selectItem itemValue="" itemLabel="Tudo"/>
-            <f:selectItem itemValue="ENCOMENDA" itemLabel="Encomendas (JMS)"/>
-            <f:selectItem itemValue="STOCK" itemLabel="Stock (JMS)"/>
+            <f:selectItem itemValue="ENCOMENDA" itemLabel="Encomendas"/>
+            <f:selectItem itemValue="STOCK" itemLabel="Stock"/>
             <f:selectItem itemValue="SEGURANCA" itemLabel="Segurança"/>
-            <f:selectItem itemValue="SOAP" itemLabel="SOAP"/>
+            <f:selectItem itemValue="SOAP" itemLabel="Carregamentos da secretaria"/>
           </h:selectOneMenu>
         </div>
         <h:commandButton value="Atualizar" action="#{atividadeBean.atualizar}" styleClass="btn"/>
@@ -42,7 +42,7 @@
       <div class="cartao kpi"><div class="valor">#{atividadeBean.entradasFalhadas}</div><div class="rotulo">Entradas falhadas</div></div>
       <div class="cartao kpi"><div class="valor">#{atividadeBean.bloqueios}</div><div class="rotulo">Contas bloqueadas</div></div>
       <div class="cartao kpi"><div class="valor">#{atividadeBean.outroSite}</div><div class="rotulo">Pedidos de outro site</div></div>
-      <div class="cartao kpi"><div class="valor">#{atividadeBean.carregamentosSoap}</div><div class="rotulo">Carregamentos por SOAP</div></div>
+      <div class="cartao kpi"><div class="valor">#{atividadeBean.carregamentosSoap}</div><div class="rotulo">Carregamentos da secretaria</div></div>
     </div>
 
     <section class="cartao">

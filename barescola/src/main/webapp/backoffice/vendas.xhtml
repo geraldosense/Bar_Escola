@@ -10,7 +10,7 @@
     <div class="cabecalho-pagina">
       <div>
         <h1>Vendas do dia</h1>
-        <p>Consulta JPA com SUM por produto e parâmetro de data (US07).</p>
+        <p>Quanto se vendeu num dia, produto a produto.</p>
       </div>
       <h:form id="filtro" style="display:flex;gap:.5rem;align-items:end;flex-wrap:wrap">
         <div>
@@ -20,9 +20,9 @@
           </h:inputText>
         </div>
         <h:commandButton value="Consultar" action="#{vendasBean.consultar}" styleClass="btn"/>
-        <h:commandButton value="Executar fecho do dia (RN5)" action="#{vendasBean.executarFechoDia}"
+        <h:commandButton value="Fechar o dia" action="#{vendasBean.executarFechoDia}"
                          styleClass="btn btn-secundario"
-                         onclick="return confirm('Passar as encomendas PRONTA deste dia para ENTREGUE?')"/>
+                         onclick="return confirm('Dar como entregues as senhas prontas deste dia que não foram levantadas?')"/>
       </h:form>
     </div>
 
