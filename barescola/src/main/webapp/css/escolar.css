@@ -1388,3 +1388,17 @@ body.vista-lista .catalogo { padding-top: clamp(1.5rem, 3vw, 2.25rem); min-heigh
   .prod .bil-media, .prod .bil-foto img, .prod-add { transition: none; }
   .prod:hover .bil-media, .prod:hover .bil-foto img { transform: none; }
 }
+
+/* Produtos mais visíveis: cartões maiores, fotografias sem escurecido, texto maior */
+.grelha { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 2.5rem 1.5rem; }
+.prod .bil-media { background: #fff; }
+.prod .bil-media::after { display: none; }
+.prod-add { box-shadow: 0 10px 22px -8px rgba(31, 63, 191, .7), 0 0 0 4px #fff; }
+.prod .bil-nome { font-size: 1.15rem; }
+.prod .preco { font-size: 1.45rem; }
+.prod .bil-cat { font-size: .78rem; }
+@media (max-width: 479px) {
+  .grelha { grid-template-columns: 1fr 1fr; gap: 1.6rem .75rem; }
+  .prod .bil-nome { font-size: 1rem; }
+  .prod .preco { font-size: 1.2rem; }
+}
