@@ -376,12 +376,14 @@ function renderTipos() {
       : `${ha.length} de ${lista.length} disponíveis`;
     return `
     <button type="button" class="tipo tipo-${TIPOS[k] ? k : 'outros'}" data-cat="${esc(c)}" aria-pressed="${state.filtros.categoria === c}">
-      <span class="tipo-img">${TIPOS[k] ? `<img src="../img/tipos/${k}.jpg?v=2" alt="" width="800" height="500" loading="lazy">` : `<span class="tipo-ic">${icone(c)}</span>`}</span>
-      <strong class="tipo-nome">${esc(c)}</strong>
-      <span class="tipo-desc">${esc(TIPOS[k] || 'Outros produtos do bar.')}</span>
-      <span class="tipo-pe">
-        <span>${ha.length ? quantos : 'Esgotado por agora'}</span>
-        ${desde != null ? `<span>desde <strong>${euros(desde)}</strong></span>` : ''}
+      <span class="tipo-img">
+        ${TIPOS[k] ? `<img src="../img/tipos/${k}.jpg?v=2" alt="" width="800" height="500" loading="lazy">` : `<span class="tipo-ic">${icone(c)}</span>`}
+        ${desde != null ? `<span class="tipo-preco">desde <strong>${euros(desde)}</strong></span>` : '<span class="tipo-preco esgotado">Esgotado</span>'}
+      </span>
+      <span class="tipo-texto">
+        <strong class="tipo-nome">${esc(c)}</strong>
+        <span class="tipo-desc">${esc(TIPOS[k] || 'Outros produtos do bar.')}</span>
+        <span class="tipo-qtd">${ha.length ? quantos : 'Esgotado por agora'}</span>
       </span>
     </button>`;
   }).join('');

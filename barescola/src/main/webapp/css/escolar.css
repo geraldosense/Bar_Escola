@@ -1192,3 +1192,44 @@ body.vista-lista .catalogo { padding-top: clamp(1.5rem, 3vw, 2.25rem); min-heigh
 .hs-sub, .hero-senhas .ligacao, .hs-numeros dt { color: var(--latte); }
 .hs-numeros div { background: rgba(247, 236, 221, .07); border-color: rgba(247, 236, 221, .16); }
 @media (max-width: 919px) { .hero::after { height: 40px; } .hero { padding-bottom: 2.8rem; } }
+
+/* =========================================================
+   "O que há no bar": a fotografia é o cartão inteiro, o texto fica por baixo
+   ========================================================= */
+.tipos-grelha { gap: 2rem 1.25rem; }
+.tipo, .tipo:hover {
+  display: flex; flex-direction: column; gap: 0; padding: 0;
+  background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; transform: none;
+}
+.tipo .tipo-img {
+  position: relative; display: block; margin: 0; aspect-ratio: 16 / 10; overflow: hidden;
+  border-radius: 18px; border: 1px solid #e3e5ec; background: var(--tom-fundo);
+  box-shadow: 0 1px 2px rgba(15, 26, 61, .06);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.tipo .tipo-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.tipo:hover .tipo-img { transform: translateY(-4px); box-shadow: 0 24px 40px -24px rgba(15, 26, 61, .55); }
+.tipo:hover .tipo-img img { transform: scale(1.04); }
+.tipo-preco {
+  position: absolute; left: .75rem; bottom: .75rem; padding: .3rem .65rem; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); color: var(--tinta-2); font-size: .8rem;
+  box-shadow: 0 4px 14px -4px rgba(15, 26, 61, .3); backdrop-filter: blur(4px);
+}
+.tipo-preco strong { color: var(--tinta); font-weight: 750; }
+.tipo-preco.esgotado { background: var(--tinta); color: #fff; }
+.tipo-texto { display: grid; gap: .3rem; padding: .95rem .2rem 0; }
+.tipo .tipo-nome { margin: 0; font-size: 1.2rem; font-weight: 750; letter-spacing: -.01em; color: var(--tinta); }
+.tipo .tipo-desc { font-size: .93rem; line-height: 1.45; color: var(--tinta-2); }
+.tipo-qtd { font-size: .82rem; color: var(--tom); font-weight: 650; }
+.tipo[aria-pressed="true"] .tipo-img { box-shadow: 0 0 0 3px var(--papel), 0 0 0 5.5px var(--azul); }
+.tipo[aria-pressed="true"] .tipo-nome { color: var(--azul); }
+.tipo:focus-visible { outline: none; }
+.tipo:focus-visible .tipo-img { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--senha); }
+@media (max-width: 479px) {
+  .tipos-grelha { gap: 1.4rem .75rem; }
+  .tipo .tipo-img { border-radius: 14px; }
+  .tipo-preco { left: .45rem; bottom: .45rem; font-size: .72rem; padding: .2rem .5rem; }
+  .tipo .tipo-nome { font-size: 1rem; }
+  .tipo .tipo-desc { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tipo .tipo-img, .tipo .tipo-img img { transition: none; } }
