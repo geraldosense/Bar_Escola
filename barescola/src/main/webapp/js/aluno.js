@@ -494,29 +494,44 @@ function renderDetalhe(p) {
   const livre = Math.max(0, Math.min(s, MAX_POR_PRODUTO) - noCarrinho(p.id));
   state.detalheQtd = Math.min(Math.max(1, state.detalheQtd), Math.max(1, livre));
   const parecidos = state.produtos.filter((x) => x.categoria === p.categoria && x.id !== p.id && disponivel(x)).slice(0, 3);
+  const k = chaveCategoria(p.categoria);
   let botao;
   if (!s) botao = '<button class="btn btn-azul" disabled>Esgotado</button>';
   else if (!livre) botao = '<button class="btn btn-azul" disabled>Já tens o máximo no pedido</button>';
   else botao = `<button class="btn btn-azul" id="detAdd" data-id="${p.id}">Adicionar ${state.detalheQtd > 1 ? `${state.detalheQtd} ` : ''}por ${euros(p.preco * state.detalheQtd)}</button>`;
+  const selo = !s ? '<span class="det2-selo esgotado">Esgotado</span>'
+    : s <= 3 ? `<span class="det2-selo">${s === 1 ? 'Só resta 1' : `Restam ${s}`}</span>` : '';
+  const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const fotoFundo = foto(p).replace('<img ', '<img class="det2-fundo" aria-hidden="true" ');
 
   $('#detalheConteudo').innerHTML = `
-    <div class="det">
-      <div class="det-lado">
-        <span class="det-cat">${esc(p.categoria)}</span>
-        ${icone(p.categoria, 'ic-enorme')}
-        <span class="det-preco">${euros(p.preco)}</span>
-        <button class="btn-icone det-fechar" data-fechar aria-label="Fechar">${FECHAR}</button>
-      </div>
-      <div class="det-corpo">
-        <div>
-          <h2 id="detNome">${esc(p.nome)}</h2>
-          <div class="det-etq">
-            ${s === 0 ? '<span class="etq alerta">Esgotado</span>' : s <= 3 ? `<span class="etq alerta">Restam ${s}</span>` : `<span class="etq verde">${s} em stock</span>`}
-            <span class="etq">Máximo ${MAX_POR_PRODUTO} por encomenda</span>
-          </div>
+    <div class="det2 tipo-${TIPOS[k] ? k : 'outros'}">
+      <div class="det2-foto">
+        ${fotoFundo}
+        <div class="det2-moldura">${foto(p)}</div>
+        <div class="det2-selos">
+          <span class="det2-cat">${icone(p.categoria)}${esc(p.categoria)}</span>
+          ${selo}
         </div>
-        <div class="bil-foto" style="border-radius:var(--r)">${foto(p)}</div>
-        <div class="det-compra">
+      </div>
+      <div class="det2-corpo">
+        <h2 id="detNome">${esc(p.nome)}</h2>
+        <p class="det2-preco"><span>${euros(p.preco)}</span><small>por unidade</small></p>
+        <ul class="det2-info">
+          <li>
+            <span class="det2-ic">${ic('<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>')}</span>
+            <span><strong>${s ? `${s} em stock` : 'Sem stock hoje'}</strong><small>Máximo ${MAX_POR_PRODUTO} por encomenda</small></span>
+          </li>
+          <li>
+            <span class="det2-ic">${ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}</span>
+            <span><strong>Levantas no intervalo</strong><small>Escolhes qual no teu pedido; fica pronto no toque</small></span>
+          </li>
+          <li>
+            <span class="det2-ic">${ic('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>')}</span>
+            <span><strong>Pagas como preferires</strong><small>Cartão de estudante, MB WAY, PayPal ou cartão bancário</small></span>
+          </li>
+        </ul>
+        <div class="det2-compra">
           <div class="passo" role="group" aria-label="Quantidade">
             <button type="button" data-passo="-1" aria-label="Menos um" ${state.detalheQtd <= 1 ? 'disabled' : ''}>−</button>
             <output id="detQtd">${state.detalheQtd}</output>
@@ -526,13 +541,18 @@ function renderDetalhe(p) {
           <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Tirar dos' : 'Pôr nos'} favoritos">${CORACAO}</button>
         </div>
         ${parecidos.length ? `
-        <div class="det-bloco">
+        <div class="det2-mais">
           <h3>Também em ${esc(p.categoria.toLowerCase())}</h3>
-          <div class="parecidos">${parecidos.map((r) => `
-            <button class="parecido" data-ir="${r.id}">${icone(r.categoria)}<span>${esc(r.nome)}</span><strong>${euros(r.preco)}</strong></button>`).join('')}
+          <div class="det2-lista">${parecidos.map((r) => `
+            <button class="det2-item" data-ir="${r.id}">
+              <span class="det2-mini">${foto(r)}</span>
+              <span class="det2-nome">${esc(r.nome)}</span>
+              <strong>${euros(r.preco)}</strong>
+            </button>`).join('')}
           </div>
         </div>` : ''}
       </div>
+      <button class="det2-fechar" data-fechar aria-label="Fechar">${FECHAR}</button>
     </div>`;
 }
 
