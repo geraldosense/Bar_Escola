@@ -1315,3 +1315,6 @@ body.vista-lista .catalogo { padding-top: clamp(1.5rem, 3vw, 2.25rem); min-heigh
   .det2-compra { flex-wrap: wrap; }
   .det2-compra .btn-azul { flex-basis: 100%; order: 3; }
 }
+
+/* Página dos produtos sem barra de pesquisa nem filtros de ordenação */
+@media (min-width: 960px) { .cat-topo { grid-template-columns: 1fr; } }

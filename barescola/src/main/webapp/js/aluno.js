@@ -1033,9 +1033,7 @@ async function recarregarIntervalos() {
    ======================================================= */
 function sincronizarControlos() {
   const f = state.filtros;
-  $('#pesquisa').value = f.texto;
-  $('#campoPesquisa').value = f.campo;
-  $('#ordem').value = f.ordem;
+  if ($('#pesquisa')) { $('#pesquisa').value = f.texto; $('#campoPesquisa').value = f.campo; $('#ordem').value = f.ordem; }
   $('#soDisponiveis').checked = f.soDisponiveis;
   $('#soFavoritos').checked = f.soFavoritos;
   const r = $('#precoMax');
@@ -1089,7 +1087,7 @@ function fecharPainel() {
 }
 
 function ligarEventos() {
-  $('.procura').addEventListener('submit', (e) => e.preventDefault());
+  $('.procura')?.addEventListener('submit', (e) => e.preventDefault());
   $('#menuBtn').addEventListener('click', abrirPainel);
   $('#painelFechar').addEventListener('click', fecharPainel);
   $('#painelVeu').addEventListener('click', fecharPainel);
@@ -1104,9 +1102,9 @@ function ligarEventos() {
   window.addEventListener('popstate', () => {
     if (!history.state?.lista && document.body.classList.contains('vista-lista')) sairLista();
   });
-  $('#pesquisa').addEventListener('input', debounce((e) => { state.filtros.texto = e.target.value; renderGrid(); }));
-  $('#campoPesquisa').addEventListener('change', (e) => { state.filtros.campo = e.target.value; renderGrid(); });
-  $('#ordem').addEventListener('change', (e) => { state.filtros.ordem = e.target.value; renderGrid(); });
+  $('#pesquisa')?.addEventListener('input', debounce((e) => { state.filtros.texto = e.target.value; renderGrid(); }));
+  $('#campoPesquisa')?.addEventListener('change', (e) => { state.filtros.campo = e.target.value; renderGrid(); });
+  $('#ordem')?.addEventListener('change', (e) => { state.filtros.ordem = e.target.value; renderGrid(); });
   $('#precoMax').addEventListener('input', (e) => {
     const v = Number(e.target.value);
     state.filtros.precoMax = v >= Number(e.target.max) ? null : v;
@@ -1177,7 +1175,7 @@ function ligarEventos() {
   $('#esvaziar').addEventListener('click', () => { state.carrinho = {}; guardar(); renderPedido(); renderGrid(); aviso('Pedido esvaziado'); });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#pesquisa').focus(); }
+    if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#pesquisa')?.focus(); }
     if (e.key === 'Escape') { fecharPainel(); fecharPedido(); $$('details.utilizador[open]').forEach((d) => d.removeAttribute('open')); }
   });
 
