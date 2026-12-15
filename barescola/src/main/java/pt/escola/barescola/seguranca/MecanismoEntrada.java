@@ -13,7 +13,6 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.security.enterprise.AuthenticationStatus;
-import jakarta.security.enterprise.authentication.mechanism.http.AutoApplySession;
 import jakarta.security.enterprise.authentication.mechanism.http.HttpAuthenticationMechanism;
 import jakarta.security.enterprise.authentication.mechanism.http.HttpMessageContext;
 import jakarta.security.enterprise.credential.Password;
@@ -22,6 +21,7 @@ import jakarta.security.enterprise.identitystore.CredentialValidationResult;
 import jakarta.security.enterprise.identitystore.IdentityStoreHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import pt.escola.barescola.model.EstadoPedidoConta;
 import pt.escola.barescola.model.PedidoConta;
 import pt.escola.barescola.model.RegistoAtividade.Categoria;
@@ -42,14 +42,16 @@ import pt.escola.barescola.service.AtividadeService;
  * <p>Segurança: bloqueio por tentativas falhadas ({@link ProtecaoForcaBruta}), verificação da origem
  * do formulário (CSRF no login), nova sessão a cada entrada (contra session fixation) e registo de
  * todas as entradas, falhas e bloqueios na auditoria.</p>
- * A sessão fica guardada com {@link AutoApplySession}; os papéis vêm do ApplicationRealm do WildFly.
+ * A sessão é guardada por este mecanismo (atributo {@link #UTILIZADOR}); uma nova entrada substitui sempre a
+ * anterior, mesmo sem sair primeiro. Os papéis vêm do ApplicationRealm do WildFly.
  */
 @ApplicationScoped
-@AutoApplySession
 public class MecanismoEntrada implements HttpAuthenticationMechanism {
 
     private static final Logger LOG = Logger.getLogger(MecanismoEntrada.class.getName());
     public static final String DESTINO = "barescola.destino";
+    /** Atributo da sessão com o utilizador autenticado. */
+    public static final String UTILIZADOR = "barescola.utilizador";
     private static final String SOAP_PROTEGIDO = "/SecretariaWS";
 
     @Inject
@@ -79,6 +81,16 @@ public class MecanismoEntrada implements HttpAuthenticationMechanism {
             return basic(req, res, ctx, ip);
         }
 
+        // Sessão já autenticada: continua com o mesmo utilizador, exceto quando é uma nova entrada
+        boolean entrada = post && ("/j_security_check".equals(caminho) || "/entrar/google".equals(caminho));
+        HttpSession sessao = req.getSession(false);
+        if (sessao != null && sessao.getAttribute(UTILIZADOR) instanceof String nome) {
+            if (!entrada) {
+                return ctx.notifyContainerAboutLogin(new CredentialValidationResult(nome));
+            }
+            sessao.removeAttribute(UTILIZADOR);   // entrar com outra conta substitui a sessão anterior
+        }
+
         // 1. Email + palavra-passe
         if (post && "/j_security_check".equals(caminho)) {
             String email = req.getParameter("j_username");
@@ -99,9 +111,8 @@ public class MecanismoEntrada implements HttpAuthenticationMechanism {
             CredentialValidationResult r = lojas.validate(new UsernamePasswordCredential(email, new Password(senha)));
             if (r.getStatus() == CredentialValidationResult.Status.VALID) {
                 protecao.entrou(email);
-                novaSessao(req);
                 registar(Nivel.INFO, "LOGIN_OK", email, "Entrada com palavra-passe", ip);
-                return ctx.notifyContainerAboutLogin(r);
+                return entrar(req, ctx, r);
             }
             int restam = protecao.falhou(email, ip);
             if (restam == 0) {
@@ -124,9 +135,8 @@ public class MecanismoEntrada implements HttpAuthenticationMechanism {
             try {
                 VerificadorGoogle.ContaGoogle conta = google.verificar(req.getParameter("credential"));
                 if (LojaContas.hashDe(conta.email()).isPresent()) {
-                    novaSessao(req);
                     registar(Nivel.INFO, "LOGIN_GOOGLE", conta.email(), "Entrada com conta Google", ip);
-                    return ctx.notifyContainerAboutLogin(new CredentialValidationResult(conta.email()));
+                    return entrar(req, ctx, new CredentialValidationResult(conta.email()));
                 }
                 if (temPedidoPendente(conta.email())) {
                     return ctx.redirect(base + "/login.html?google=pendente&email=" + url(conta.email()));
@@ -198,11 +208,15 @@ public class MecanismoEntrada implements HttpAuthenticationMechanism {
         HttpAuthenticationMechanism.super.cleanSubject(req, res, ctx);
     }
 
-    /** Contra session fixation: quem entra recebe um identificador de sessão novo. */
-    private static void novaSessao(HttpServletRequest req) {
-        if (req.getSession(false) != null) {
-            req.changeSessionId();
-        }
+    /**
+     * Abre a sessão do utilizador. Contra session fixation, quem entra recebe sempre um identificador
+     * de sessão novo; o destino guardado antes do login mantém-se.
+     */
+    private static AuthenticationStatus entrar(HttpServletRequest req, HttpMessageContext ctx, CredentialValidationResult r) {
+        req.getSession(true);
+        req.changeSessionId();
+        req.getSession().setAttribute(UTILIZADOR, r.getCallerPrincipal().getName());
+        return ctx.notifyContainerAboutLogin(r);
     }
 
     private void registar(Nivel nivel, String evento, String utilizador, String detalhe, String ip) {

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f3fbf">
+  <title>Menu do dia | BarEscola</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/escolar.css?v=26">
+  <script type="module" src="../js/cafe-animacao.js?v=1"></script>
+  <script type="module" src="../js/aluno.js?v=20"></script>
+</head>
+<body>
+  <a class="saltar" href="#tipos">Saltar para o menu</a>
+
+  <header class="topo">
+    <div class="wrap topo-in">
+      <button type="button" class="btn-topo btn-menu" id="menuBtn" aria-controls="painelMenu" aria-expanded="false" aria-label="Abrir categorias e filtros" title="Categorias e filtros">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a href="#inicio" class="marca" title="Voltar ao início"><img src="../img/logo/logo.svg" alt="BarEscola" width="162" height="30"></a>
+
+      <div class="topo-acoes">
+        <a class="btn-topo" id="senhasBtn" href="senhas.html" aria-label="As minhas senhas" title="As minhas senhas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V9a2.5 2.5 0 0 0 0 5v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v1.5M14.5 10.5v2M14.5 16v1.5"/><path d="M7.5 10h4M7.5 13h3"/></svg>
+          <span class="bolha" id="senhasCount" hidden>0</span>
+        </a>
+        <button class="btn-topo btn-pedido" id="cartBtn" aria-controls="cartDrawer" aria-expanded="false" aria-label="Abrir o pedido" title="O teu pedido">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17.5" cy="19.5" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.1"/></svg>
+          <span class="bolha contador" id="cartCount" data-zero="true">0</span>
+        </button>
+        <details class="utilizador">
+          <summary data-avatar aria-label="Conta"></summary>
+          <div class="utilizador-menu">
+            <p><strong data-utilizador-nome></strong><span id="utilizadorEmail"></span></p>
+            <form method="post" action="../logout"><button type="submit">Sair</button></form>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categorias e filtros (abre no botão de menu, à esquerda do logótipo) -->
+  <div class="painel-veu" id="painelVeu" hidden></div>
+  <aside class="painel" id="painelMenu" aria-label="Categorias e filtros" aria-hidden="true" tabindex="-1">
+    <div class="painel-topo">
+      <h2>Menu</h2>
+      <button type="button" class="btn-icone" id="painelFechar" aria-label="Fechar o menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="painel-corpo">
+      <h3 class="painel-rot">Categorias</h3>
+      <nav class="lista-cat" id="catLista" aria-label="Categorias"></nav>
+
+      <details class="filtros" id="filtrosBox" open>
+        <summary>Filtros <span class="n-filtros" id="nFiltros"></span></summary>
+        <fieldset>
+          <legend class="sr">Disponibilidade</legend>
+          <label class="check"><input type="checkbox" id="soDisponiveis"><span>Só o que há agora</span></label>
+          <label class="check"><input type="checkbox" id="soFavoritos"><span>Os meus favoritos</span></label>
+        </fieldset>
+        <div class="preco-max">
+          <label for="precoMax">Até <output id="precoMaxOut">qualquer preço</output></label>
+          <input type="range" id="precoMax" min="0.4" max="4" step="0.1">
+        </div>
+        <button type="button" class="btn-texto" id="limparFiltros">Limpar filtros</button>
+      </details>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Hero: o próximo intervalo -->
+    <section class="hero" id="inicio" aria-labelledby="heroRot">
+      <div class="wrap hero-in">
+        <div class="hero-tempo">
+          <p class="hero-rot" id="heroRot">A ver o horário…</p>
+          <p class="hero-hora" id="heroHora" aria-live="off">--:--</p>
+          <p class="hero-sub" id="heroSub"></p>
+          <div class="hero-cta">
+            <a class="btn btn-amarelo" href="#tipos">Escolher do menu</a>
+            <span class="estado" id="estado"></span>
+            <span class="relogio">Agora são <time id="relogio">--:--:--</time></span>
+          </div>
+        </div>
+        <div class="hero-lado">
+          <div class="hero-cafe" id="cafeAnimacao" aria-label="Bebidas do bar a serem servidas"></div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="regua" id="regua" role="img"></div>
+      </div>
+    </section>
+
+    <!-- Tipos de produto -->
+    <section class="tipos" id="tipos" aria-labelledby="tiposTitulo">
+      <div class="wrap">
+        <div class="tipos-topo">
+          <h2 id="tiposTitulo">O que há no bar</h2>
+          <p>Escolhe um tipo para veres só esses produtos no menu.</p>
+        </div>
+        <div class="tipos-grelha" id="tiposGrelha"></div>
+        <p class="tipos-tudo"><button type="button" class="btn-texto" id="verTudo">Ver o menu completo</button></p>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="wrap catalogo" id="menu" hidden aria-labelledby="menuTitulo">
+      <div class="cat-topo">
+        <div class="cat-titulo">
+          <button type="button" class="voltar-tipos" id="voltarTipos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar aos tipos</button>
+          <h2 id="menuTitulo" tabindex="-1">Menu de hoje</h2>
+        </div>
+        <form class="procura" role="search">
+          <label for="pesquisa" class="sr">Pesquisar no menu</label>
+          <svg class="procura-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input type="search" id="pesquisa" placeholder="Sandes, sumo, croissant…" autocomplete="off">
+          <kbd title="Atalho de teclado">/</kbd>
+        </form>
+        <div class="cat-selects">
+          <label class="sel">
+            <span>Procurar em</span>
+            <select id="campoPesquisa">
+              <option value="todos">Tudo</option>
+              <option value="nome">Nome</option>
+              <option value="categoria">Categoria</option>
+            </select>
+          </label>
+          <label class="sel">
+            <span>Ordenar por</span>
+            <select id="ordem">
+              <option value="categoria">Categoria</option>
+              <option value="preco-asc">Preço mais baixo</option>
+              <option value="preco-desc">Preço mais alto</option>
+              <option value="nome">Nome</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="cat-corpo">
+
+        <div class="cat-lista">
+          <p class="resultado" id="resultInfo" aria-live="polite"></p>
+          <div class="grelha" id="grid"></div>
+          <div class="vazio" id="empty" hidden>
+            <h3>Não há nada com esses filtros</h3>
+            <p>Tenta outra palavra, outra categoria, ou retira alguns filtros.</p>
+            <button type="button" class="btn btn-azul" id="emptyReset">Limpar filtros</button>
+          </div>
+          <p class="creditos-fotos">Fotografias do Wikimedia Commons, com licenças livres. <a href="../creditos.html">Ver créditos</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horário -->
+    <section class="wrap horario" id="horario" aria-labelledby="horTitulo">
+      <div>
+        <h2 id="horTitulo">Horário</h2>
+        <table class="tabela">
+          <caption class="sr">Horário de funcionamento do bar</caption>
+          <tbody>
+            <tr><th scope="row">Segunda a sexta</th><td>08:30 – 17:30</td></tr>
+            <tr><th scope="row">Fim de semana</th><td>Fechado</td></tr>
+            <tr><th scope="row">Interrupções letivas</th><td>08:30 – 14:00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>O dia na escola</h3>
+        <ul class="slots" id="slotsLista"></ul>
+        <p class="nota">As encomendas para cada intervalo fecham 15 minutos antes do toque, para o bar ter tempo de preparar tudo. Até a senha começar a ser preparada, podes cancelar e o valor volta para o cartão.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap rodape-grelha">
+      <div class="rodape-marca">
+        <a href="menu.html#inicio" class="rodape-logo"><img src="../img/logo/logo-branco.svg" alt="BarEscola" width="162" height="30"></a>
+        <p>O bar da escola no teu telemóvel: escolhes na aula, pagas com o cartão de estudante e levantas no intervalo, sem filas.</p>
+        <ul class="rodape-pag" aria-label="Formas de pagamento aceites">
+          <li class="pag-texto">Cartão de estudante</li>
+          <li><img src="../img/pagamentos/mbway.png?v=1" alt="MB WAY" height="20"></li>
+          <li><img src="../img/pagamentos/paypal.png?v=1" alt="PayPal" height="20"></li>
+          <li><img src="../img/pagamentos/mastercard.png?v=1" alt="Mastercard" height="20"></li>
+        </ul>
+      </div>
+
+      <nav class="rodape-col" aria-labelledby="rodBar">
+        <h2 id="rodBar">O bar</h2>
+        <ul>
+          <li><a href="menu.html#tipos">Menu de hoje</a></li>
+          <li><a href="senhas.html">As minhas senhas</a></li>
+          <li><a href="menu.html#horario">Horário e intervalos</a></li>
+          <li><a href="../creditos.html">Créditos das fotografias</a></li>
+        </ul>
+      </nav>
+
+      <div class="rodape-col">
+        <h2>Horário</h2>
+        <dl class="rodape-horas">
+          <div><dt>Segunda a sexta</dt><dd>08:30 – 17:30</dd></div>
+          <div><dt>Fim de semana</dt><dd>Fechado</dd></div>
+          <div><dt>Interrupções letivas</dt><dd>08:30 – 14:00</dd></div>
+        </dl>
+        <p class="rodape-aviso">As encomendas fecham 15 minutos antes de cada intervalo.</p>
+      </div>
+
+      <div class="rodape-col">
+        <h2>Ajuda</h2>
+        <ul class="rodape-ajuda">
+          <li><strong>Problema com uma senha?</strong> Fala com o funcionário no balcão do bar.</li>
+          <li><strong>Saldo do cartão?</strong> Carrega-o na secretaria da escola.</li>
+          <li><strong>Outras dúvidas:</strong> <a href="mailto:bar@barescola.pt">bar@barescola.pt</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rodape-base">
+      <div class="wrap rodape-base-in">
+        <p>© <span id="ano"></span> BarEscola. Projeto escolar da UFCD 10791.</p>
+        <p class="rodape-nota">Os dados de pagamento não são guardados no BarEscola.</p>
+        <a href="#" class="rodape-topo">Voltar ao topo</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detalhe do produto -->
+  <dialog class="detalhe" id="detalhe" aria-labelledby="detNome">
+    <div id="detalheConteudo"></div>
+  </dialog>
+
+  <!-- Pedido -->
+  <div class="fundo-escuro" id="backdrop" hidden></div>
+  <aside class="gaveta" id="cartDrawer" aria-labelledby="cartTitulo" aria-hidden="true" tabindex="-1">
+    <header class="gaveta-topo">
+      <h2 id="cartTitulo">O teu pedido</h2>
+      <button class="btn-icone" id="cartClose" aria-label="Fechar pedido">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="gaveta-corpo" id="cartItems"></div>
+    <footer class="gaveta-pe" id="cartFoot">
+      <ol class="passos-pedido" aria-label="Passos do pedido">
+        <li id="pp1" aria-current="step">Pedido</li>
+        <li id="pp2">Pagamento</li>
+      </ol>
+
+      <!-- Passo 1: pedido -->
+      <div class="passo-pedido" id="passoPedido">
+        <label class="campo">
+          <span>Levantar no</span>
+          <select id="levantamento"></select>
+        </label>
+        <dl class="contas">
+          <div class="contas-total"><dt>Total</dt><dd id="total">0,00 €</dd></div>
+        </dl>
+        <p class="erro" id="cartErro" role="alert" hidden></p>
+        <button class="btn btn-azul btn-largo" id="continuar" type="button">Continuar para o pagamento</button>
+        <button class="btn-texto" id="esvaziar" type="button">Esvaziar pedido</button>
+      </div>
+
+      <!-- Passo 2: método de pagamento -->
+      <div class="passo-pedido" id="passoPagamento" hidden>
+        <button type="button" class="voltar-passo" id="voltarPedido">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao pedido
+        </button>
+        <fieldset class="metodos">
+          <legend>Como queres pagar?</legend>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="SALDO">
+            <span class="metodo-ic ic-saldo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><rect x="5.5" y="12.5" width="5" height="3.5" rx=".8" class="chip"/></svg></span>
+            <span class="metodo-txt"><strong>Cartão de estudante</strong><small id="metodoSaldoInfo">Saldo do cartão</small></span>
+          </label>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="MBWAY">
+            <span class="metodo-ic ic-mbway" aria-hidden="true"><img class="logo-oficial" src="../img/pagamentos/mbway.png?v=1" alt=""><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+            <span class="metodo-txt"><strong>MB WAY</strong><small>Confirmas no telemóvel</small></span>
+          </label>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="PAYPAL">
+            <span class="metodo-ic ic-paypal" aria-hidden="true"><img class="logo-oficial" src="../img/pagamentos/paypal.png?v=1" alt=""><svg viewBox="0 0 24 24"><path d="M7 20.5l2.2-14h6.3c2.9 0 4.5 1.6 4 4.2-.5 2.9-2.6 4.3-5.4 4.3h-2.6l-.9 5.5Z"/><path d="M4.5 17.5l2.2-14"/></svg></span>
+            <span class="metodo-txt"><strong>PayPal</strong><small>Entras na tua conta PayPal</small></span>
+          </label>
+          <label class="metodo">
+            <input type="radio" name="metodo" value="CARTAO">
+            <span class="metodo-ic ic-cartao" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
+            <span class="metodo-txt"><strong>Cartão de crédito ou débito</strong><small class="redes"><span class="rede-logo"><img class="logo-oficial" src="../img/pagamentos/visa.svg" data-alt="../img/pagamentos/visa.png" alt="Visa"><b>Visa</b></span><span class="rede-logo"><img class="logo-oficial" src="../img/pagamentos/mastercard.png?v=1" alt="Mastercard"><b>Mastercard</b></span></small></span>
+          </label>
+        </fieldset>
+
+        <div class="metodo-detalhe" id="metodoDetalhe"></div>
+
+        <dl class="contas" id="contasPagamento">
+          <div class="contas-total"><dt>Total a pagar</dt><dd id="totalPagar">0,00 €</dd></div>
+        </dl>
+        <p class="erro" id="pagErro" role="alert" hidden></p>
+        <button class="btn btn-azul btn-largo" id="confirmar" type="button">Pagar</button>
+        <p class="nota-seguro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+          <span id="notaSeguro">Os dados do pagamento não são guardados.</span>
+        </p>
+      </div>
+    </footer>
+  </aside>
+
+  <div class="aviso" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

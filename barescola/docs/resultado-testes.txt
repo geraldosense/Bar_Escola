@@ -1,0 +1,42 @@
+[1mBarEscola – testes de JMS, SOAP e segurança[0m  (http://localhost:8080)
+
+[1m1) Mensagens assíncronas com JMS[0m
+  [32m✓[0m Consumidores JMS ligados (sem erros AMQ154003 no log)
+  [32m✓[0m Encomenda de teste criada (senha 22, MB WAY simulado)
+  [32m✓[0m Tópico EncomendasTopic → AuditoriaMDB registou ENCOMENDA_CRIADA
+  [32m✓[0m Editar o pedido (PUT /api/encomendas/22 → 200)
+  [32m✓[0m Tópico → ENCOMENDA_EDITADA registada
+  [32m✓[0m Fila StockBaixoQueue → StockBaixoMDB avisou que "Sandes de frango" esgotou
+  [33m•[0m Senha 23 cancelada: o stock de "Sandes de frango" voltou a 1
+  [32m✓[0m Eliminar o pedido (DELETE /api/encomendas/22 → CANCELADA)
+  [32m✓[0m Tópico → ENCOMENDA_CANCELADA registada
+  [33m•[0m A fila da cozinha (CozinhaQueue) recebe cada pedido à hora de fecho do intervalo: procura "Cozinha recebeu" no log
+
+[1m2) Serviços SOAP com JAX-WS[0m
+  [32m✓[0m WSDL do MenuWS publicado (http://localhost:8080/MenuWS?wsdl)
+  [32m✓[0m MenuWS.menuDoDia devolve os produtos
+  [32m✓[0m MenuWS.estadoSenha com o cartão do dono → mostra o estado
+  [32m✓[0m MenuWS.estadoSenha com o cartão de outro aluno → SOAP Fault
+  [32m✓[0m SecretariaWS sem palavra-passe → 401
+  [32m✓[0m SecretariaWS com conta de aluno → 403
+  [32m✓[0m SecretariaWS com conta de gestor → carregou 0,50 € no cartão 1002
+  [32m✓[0m SecretariaWS com valor 500 € → SOAP Fault (validação)
+  [32m✓[0m Handler JAX-WS registou as chamadas no log
+
+[1m3) Segurança da aplicação web[0m
+  [32m✓[0m Cabeçalho Content-Security-Policy
+  [32m✓[0m Cabeçalho X-Frame-Options: DENY (clickjacking)
+  [32m✓[0m Cabeçalho X-Content-Type-Options: nosniff
+  [32m✓[0m Cabeçalho Permissions-Policy
+  [32m✓[0m Cookie de sessão HttpOnly
+  [32m✓[0m Cookie de sessão SameSite=Lax
+  [32m✓[0m Sem sessão, /aluno/menu.html manda para o login
+  [32m✓[0m Aluno no backoffice → 403
+  [32m✓[0m Aluno2 a ler a senha do aluno1 → 403
+  [32m✓[0m CSRF: POST vindo de outro site → 403
+  [32m✓[0m CSRF: login enviado de outro site é recusado (mesmo com a palavra-passe certa)
+  [33m•[0m Bloqueio por palavras-passe erradas não testado (usa --forca-bruta)
+  [32m✓[0m Auditoria registou o pedido de outro site
+
+[32m[1mTudo certo: 29 verificações passaram.[0m
+Os registos também aparecem no backoffice → Atividade (gestor@barescola.pt).
