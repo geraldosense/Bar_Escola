@@ -105,6 +105,14 @@ public class EncomendaResource {
         return encomendas.fila(data, intervaloId);
     }
 
+    /** Histórico do balcão: todas as encomendas de um dia (?data=AAAA-MM-DD; por omissão, hoje). */
+    @GET
+    @Path("historico")
+    @RolesAllowed({Papeis.FUNCIONARIO, Papeis.GESTOR})
+    public List<EncomendaDTO> historico(@QueryParam("data") LocalDate data) {
+        return encomendas.historico(data);
+    }
+
     @PUT
     @Path("{id}/estado")
     @RolesAllowed({Papeis.FUNCIONARIO, Papeis.GESTOR})

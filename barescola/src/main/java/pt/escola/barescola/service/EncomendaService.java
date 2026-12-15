@@ -325,6 +325,23 @@ public class EncomendaService {
                 .toList();
     }
 
+    /**
+     * Histórico do balcão: todas as encomendas de um dia (também as entregues e as canceladas),
+     * da mais recente para a mais antiga.
+     */
+    @RolesAllowed({Papeis.FUNCIONARIO, Papeis.GESTOR})
+    public List<EncomendaDTO> historico(LocalDate dia) {
+        LocalDate data = dia != null ? dia : relogio.hoje();
+        return em.createNamedQuery(Encomenda.FILA, Encomenda.class)
+                .setParameter("inicio", data.atStartOfDay())
+                .setParameter("fim", data.plusDays(1).atStartOfDay())
+                .setParameter("estados", java.util.EnumSet.allOf(EstadoEncomenda.class))
+                .getResultList().stream()
+                .sorted(Comparator.comparing(Encomenda::getDataHora).reversed())
+                .map(EncomendaDTO::from)
+                .toList();
+    }
+
     /** Funcionário muda o estado (EM_PREPARACAO → PRONTA → ENTREGUE). */
     @RolesAllowed({Papeis.FUNCIONARIO, Papeis.GESTOR})
     public EncomendaDTO mudarEstado(Long id, EstadoEncomenda novo) {
