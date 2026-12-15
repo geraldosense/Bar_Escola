@@ -140,7 +140,7 @@ const FOTO_EXATA = {
   'ice tea de pessego 33 cl': 'ice-tea', 'refrigerante de cola 33 cl': 'cola', 'refrigerante de laranja 33 cl': 'laranja-lata',
   'agua com sabor a limao': 'agua-limao', 'agua com gas 25 cl': 'agua-gas', 'sumo de laranja natural': 'sumo-laranja',
   'nectar de pessego 20 cl': 'nectar-pessego', 'iogurte liquido de morango': 'iogurte-morango', 'iogurte natural': 'iogurte-natural',
-  'leite simples': 'leite-simples', 'sandes mista': 'sandes-mista', 'sandes de fiambre': 'sandes-fiambre',
+  'leite simples': 'leite-simples', 'sandes mista': 'sandes-mista', 'sandes de fiambre': 'sandes-fiambre', cafe: 'cafe-chavena',
 };
 function foto(p) {
   const nome = norm(p.nome);
