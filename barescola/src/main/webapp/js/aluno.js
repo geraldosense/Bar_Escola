@@ -440,29 +440,33 @@ function cartao(p) {
   const realNome = ['todos', 'nome'].includes(state.filtros.campo) ? termo : '';
   const realCat = ['todos', 'categoria'].includes(state.filtros.campo) ? termo : '';
   const limite = Math.min(s, MAX_POR_PRODUTO);
+  const k = chaveCategoria(p.categoria);
   const MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  let acao;
-  if (!s) acao = '<span class="esgotado-txt">Indisponível</span>';
-  else if (q >= limite) acao = `<button class="btn-add" disabled>No pedido <span class="qtd">${q}</span></button>`;
-  else acao = `<button class="btn-add" data-add="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido">${q ? `No pedido <span class="qtd">${q}</span>` : `${MAIS}Adicionar`}</button>`;
+  const VISTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  let acao = '';
+  if (s && q >= limite) {
+    acao = `<button class="prod-add cheio" disabled aria-label="Já tens o máximo de ${esc(p.nome)} no pedido">${VISTO}<span class="prod-n">${q}</span></button>`;
+  } else if (s) {
+    acao = `<button class="prod-add${q ? ' tem' : ''}" data-add="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido${q ? ` (já tens ${q})` : ''}">${MAIS}${q ? `<span class="prod-n">${q}</span>` : ''}</button>`;
+  }
   const selo = !s ? '<span class="bil-selo bil-selo-esgotado">Esgotado</span>'
     : s <= 3 ? `<span class="bil-selo">${s === 1 ? 'Só resta 1' : `Restam ${s}`}</span>` : '';
-  const disp = !s ? ['nao', 'Sem stock hoje'] : s <= 3 ? ['pouco', 'Últimas unidades'] : ['', `Disponível, ${s} em stock`];
+  const disp = !s ? ['nao', 'Sem stock hoje'] : s <= 3 ? ['pouco', 'Últimas unidades'] : ['', `${s} disponíveis`];
   return `
-    <article class="bilhete ${s ? '' : 'esgotado'}">
+    <article class="bilhete prod tipo-${TIPOS[k] ? k : 'outros'} ${s ? '' : 'esgotado'}">
       <div class="bil-media">
         <button type="button" class="bil-foto" data-open="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)}</button>
         ${selo}
         <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Tirar dos' : 'Pôr nos'} favoritos: ${esc(p.nome)}">${CORACAO}</button>
+        ${acao}
       </div>
-      <div class="bil-corpo">
+      <div class="prod-texto">
         <p class="bil-cat">${realcar(p.categoria, realCat)}</p>
-        <h3 class="bil-nome"><button data-open="${p.id}">${realcar(p.nome, realNome)}</button></h3>
-        <p class="bil-disp ${disp[0]}">${disp[1]}</p>
-        <div class="bil-pe">
+        <div class="prod-titulo">
+          <h3 class="bil-nome"><button data-open="${p.id}">${realcar(p.nome, realNome)}</button></h3>
           <span class="preco">${euros(p.preco)}</span>
-          ${acao}
         </div>
+        <p class="bil-disp ${disp[0]}">${disp[1]}</p>
       </div>
     </article>`;
 }
